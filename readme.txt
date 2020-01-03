@@ -86,68 +86,7 @@ In case, you are not sure on how to proceed with the Zoho Campaigns plugin, feel
 * Forms created in the previous version of the plugin will no longer be supported. 
 * You can only fetch signup forms created in Zoho Campaigns.
 * Short codes of signup forms created in the previous version will be active but they cannot be edited or viewed from this version.
-= 1.5.1 =
-* Recaptcha fixes
-= 1.5.0 =
-* Plugin conflict fixes
-= 1.4.9 =
-* Extended support to IN Domain(campaigns.zoho.in)
-= 1.4.8 =
-* Added support for local languages in form creation
-* Updated screenshots and logo
-* Bug fixes
-= 1.4.7 =
-* Form submission issue fix.
-= 1.4.6 =
-* Added support for new Zoho Campaigns update
-= 1.4.5 =
-* Google ReCaptcha handled and minor improvements
-= 1.4.4 =
-* WP Simple Form jQuery conflict - fix
-= 1.4.3 =
-* Jquery Ui conflict - fix
-= 1.4.2 =
-* Domain level issue - fix
-= 1.4.1 =
-* Forms Page loading improvements
-= 1.4 =
-* Extended support to EU Domain(campaigns.zoho.eu) and minor bug fixes 
-= 1.3.7 =
-* Support to Divi 3.0 Theme by Elegant Themes 
-= 1.3.6 =
-* Forms - Homepage - Redirect Fix
-= 1.3.5 =
-* Forms - SubTab - Redirect Fix
-= 1.3.4 =
-* ShortCode - Forms - Issue fix
-= 1.3.3 =
-* Customize Theme - Blank page - issue fix
-= 1.3.2 =
-* Last Name API fix and other minor fixes
-= 1.3.1 =
-* Minor fix and stability check for WP 4.8
-= 1.3 =
-* Javascript conflicts and datepicker issues fixed
-= 1.2.9 =
-* Minor Enhancements in forms.
-= 1.2.8 =
-* Javscript conflicts fixed
-= 1.2.7 =
-* Form save fix for firefox 
-= 1.2.6 =
-* issue fix for php7 and email validation fix 
-= 1.2.5 =
-* forms are made faster
-= 1.2.4 =
-* minor fixes in css
-= 1.2.3 =
-* issue fix for prefix in data bases
-= 1.2 =
-* issue fix for db in short code adder
-= 1.1 =
-* issue fix in js files
-= 1.0 =
-* Plugin release
+
 
 == Upgrade Notice ==
  
