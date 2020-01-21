@@ -3,7 +3,7 @@ Contributors:Zoho Campaigns
 Tags: Email marketing, Marketing automation, Signup forms, Abandoned cart, WooCommerce
 Requires at least: 5.0
 Tested up to: 5.3
-Stable tag:2.0.1
+Stable tag:2.0.2
 License: BSD
 License URI: http://www.gnu.org/licenses/gpl-2.0.html
 
@@ -78,6 +78,10 @@ In case, you are not sure on how to proceed with the Zoho Campaigns plugin, feel
 
 
 == Changelog ==
+= 2.0.2 =
+* Added optin check box for non logged-in users.
+* Enabled custom WooCommerce action for optin at checkout page.
+* Issue Fixes & Enhancement
 = 2.0.1 =
 * Signup form issue fix.
 = 2.0 =

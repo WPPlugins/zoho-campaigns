@@ -175,7 +175,7 @@ class ZohoCampaign_Admin {
 			{
 				update_option('zcwc_integration', 2);
 				//Add default Options
-				$zcwc_optin_setting = array('check' => 'unchecked', 'label' => 'Subscribe to our newsletter', 'hook' => 'woocommerce_after_order_notes');
+				$zcwc_optin_setting = array('check' => 'unchecked', 'label' => 'Subscribe to our newsletter', 'hook' => 'woocommerce_after_checkout_billing_form');
 				if(isset($_POST['isSubscribed']) && $_POST['isSubscribed'] == 'true')
 				{
 					$wp_user_query = new WP_User_Query(array('role' => 'Customer'));
@@ -187,6 +187,17 @@ class ZohoCampaign_Admin {
 					    	{
 					    		add_user_meta( $user->id, 'zcwc_newsletter_subscription', true ); 
 					    	}
+					    }
+					}
+				}
+				else
+				{
+					$wp_user_query = new WP_User_Query(array('role' => 'Customer'));
+					$users = $wp_user_query->get_results();
+					if (!empty($users)) {
+					    foreach ($users as $user)
+					    {
+					      delete_user_meta( $user->id, 'zcwc_newsletter_subscription', true ); 
 					    }
 					}
 				}
@@ -216,6 +227,12 @@ class ZohoCampaign_Admin {
 				{	
 					$new_response = self::zcwc_http_request('/api/v2/woocommerce/storestats?' .$query_string,'GET','');
 					$new_response_body = json_decode($new_response['body'],true);
+					if($new_response_body['account_status'] && $new_response_body['account_status'] == 0 )
+					{
+						self::zcwc_integration_disconnect();
+						wp_safe_redirect(get_admin_url('') ."admin.php?page=zc-wc"); 
+	      					exit();
+					}
 					update_option('zcwc_store_stats',serialize($new_response_body));
 					update_option('zcwc_integration', 3);
 					echo get_admin_url('') ."admin.php?page=zc-wc";
@@ -643,6 +660,7 @@ class ZohoCampaign_Admin {
 		 echo "<script>window.close();</script>";
 		exit;
 	}
+
 	public static function zcwc_updateUserDetails()
 	{
 		$zcwc_domname = 'com';
@@ -811,12 +829,18 @@ class ZohoCampaign_Admin {
 					{
 						$query_string = http_build_query(['integrationIdDigest' => self::zcwc_get_parsed_val('zcwc_intergration_details','integration_digest')]);
 						$new_response = self::zcwc_http_request('/api/v2/woocommerce/storestats?' .$query_string,'GET','');
+						$new_response_body = json_decode($new_response['body'],true);
 						if( wp_remote_retrieve_response_code( $new_response ) != 200 ) {
 							echo esc_html("Sorry, something went wrong. HTTP Error Code: - " . wp_remote_retrieve_response_code( $new_response )) ;
 						}
+						else if(isset($new_response_body['account_status']) && $new_response_body['account_status'] == 0 )
+						{
+							self::zcwc_integration_disconnect();
+							wp_safe_redirect(get_admin_url('') ."admin.php?page=zc-wc"); 
+		      				exit();
+						}
 						else 
 						{
-							$new_response_body = json_decode($new_response['body'],true);
 							update_option('zcwc_store_stats',serialize($new_response_body));
 						}
 					}
@@ -851,7 +875,6 @@ class ZohoCampaign_Admin {
 		{
 			echo "Error in fetching details";
 			update_option("zcwc_error_msg","Error in fetching details. Try Again & If the issue still persists contact customer support");
-
 		}
 	}
 
@@ -897,8 +920,6 @@ class ZohoCampaign_Admin {
 	}
 	public static function  zcwc_generatePluginActivationLinkUrl($plugin)
 	{
-	    // the plugin might be located in the plugin folder directly
-
 	    if (strpos($plugin, '/')) {
 	        $plugin = str_replace('/', '%2F', $plugin);
 	    }
@@ -916,7 +937,7 @@ class ZohoCampaign_Admin {
 	{
 		if(isset($_POST['msg']) && isset($_POST['check']))
 		{
-			$zcwc_optin_setting = array('check' => sanitize_text_field($_POST['check']), 'label' => sanitize_text_field($_POST['msg']), 'hook' => 'woocommerce_after_order_notes');
+			$zcwc_optin_setting = array('check' => sanitize_text_field($_POST['check']), 'label' => sanitize_text_field($_POST['msg']), 'hook' => sanitize_text_field($_POST['hook']));
 			update_option('zcwc_optin_setting',serialize($zcwc_optin_setting));
 		}
 	}

@@ -126,7 +126,17 @@ switch ($end) {
           <?php } ?>
         </div>
          <?php if(get_option("zcwc_integration") == 1) {?>
-           <div class=""><input type="button" class="zmhbtn zmhpri zcwc-add-list" value="Associate List"> </div>
+           <div class="">
+            <input type="button" class="zmhbtn zmhpri zcwc-add-list" value="Associate List"> 
+            <div class="zhmworcont" style="display: none;">
+              <div class="zhmworlod">
+                  <div></div>
+                  <div></div>
+                  <div></div>
+                  <div></div>
+              </div>
+            </div>
+          </div>
              <?php } else if(get_option("zcwc_integration") == 2) { ?>
               <div class=""><input type="button" class="zmhbtn zmhpri zcwcrefresh" value="Refresh"></div>
           <?php } else { ?>
@@ -181,6 +191,7 @@ switch ($end) {
         <div>
         <div class="vm  p10 fntwht400">Last Sync Time:</div>
         <div class="vm"><?php if(ZohoCampaign_Admin::zcwc_get_parsed_val('zcwc_store_stats','last_sync_time'))echo get_date_from_gmt( date( 'Y-m-d H:i:s', substr(ZohoCampaign_Admin::zcwc_get_parsed_val('zcwc_store_stats','last_sync_time'), 0 , -3)), get_option('date_format')); else echo "<font color='green'>Syncing in progress</font>" ?>
+         <i class="zcicon-refresh zcwc-refresh-sync" style="display: inline;font-size: 18px;position: relative;top: 3px;color: #009ad6;"></i>
         <!-- <a class="linktxt ml30">Resync</a> --></div>
         </div>
 
@@ -208,7 +219,7 @@ switch ($end) {
         <div class="clr"></div>
         </div>
         </div><div class=" vt">
-        <div class="zcbox mr10 ml10">
+        <div class="zcbox  ml10">
         <div style="height: 150px;" class="p30 f30    bgwhite"><div class="  tc ">
         <div class=" f16 fntwht400 ">Customers</div><div class=" w50 fl">
         <div class="f28   tc mt10 fntwht400"><?php echo ZohoCampaign_Admin::zcwc_get_parsed_val('zcwc_store_stats','non_marketing_customers'); ?></div>
@@ -260,13 +271,10 @@ switch ($end) {
         <div class="zcoptsetvalcot">
             <div class="zcoptsetval">
                 <h2>Advanced Checkbox Settings</h2>
-                <p>Choose the location of the opt-in checkbox by selecting one of the available WooComerce form actions.</p>
+                <p>Choose the location of the opt-in checkbox at checkout, input one of the available<a href="https://docs.woocommerce.com/wc-apidocs/hook-docs.html" target="_blank"> WooCommerce form actions</a>.</p>
             </div>
              <div class="zcoptsetval">
-                <select class="zcwc_optin_option" disabled>
-                    <option>woocommerce_after_order_notes</option>
-                    <option>woocommerce_checkout_form</option>
-                </select>
+                <input class="zcwc_optin_hook" type="text" value="<?php echo ZohoCampaign::zcwc_get_parsed_val('zcwc_optin_setting', 'hook'); ?>">
             </div>
         </div>
       </div>
@@ -292,7 +300,7 @@ switch ($end) {
             <div class="clr"></div>
             <div class="bdrbtm mt20"></div>
             <div class="fntwht400 f18 tl mt30">Need Help</div>
-            <div class="mt10">Have a question about Zoho Campaigns for WooCommerce? Please check our <a class="linktxt" src="https://help.zoho.com/portal/kb/articles/zoho-campaigns-plugin-for-wordpress-version-2">resources</a> or reach out to us at <a class="linktxt">support@zohocampaigns.com</a>
+            <div class="mt10">Have a question about Zoho Campaigns for WooCommerce? Please check our <a class="linktxt" href="https://help.zoho.com/portal/kb/articles/zoho-campaigns-integration-with-woocommerce" target="_blank">resources</a> or reach out to us at <a class="linktxt" href = "mailto:support@zohocampaigns.com">support@zohocampaigns.com</a>
             </div>
         </div>
     </div>
