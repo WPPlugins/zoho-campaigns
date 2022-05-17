@@ -11,16 +11,10 @@ class ZohoCampaign {
 	   {
 	    if(isset($_POST['zc_optin_checkbox']) && get_user_meta($current_user->ID, 'zcwc_newsletter_subscription', true) == '')
 	     {
-	        add_user_meta( $current_user->ID, 'zcwc_newsletter_subscription', true ); 
+	        update_user_meta( $current_user->ID, 'zcwc_newsletter_subscription', true ); 
 	     }
 	   }
 	 }
-	public static function zcwc_registration_save( $user_id ) {
-	     if(isset($_POST['zc_optin_checkbox']) && get_user_meta($user_id, 'zcwc_newsletter_subscription', true) == '')
-	     {
-	        add_user_meta( $user_id, 'zcwc_newsletter_subscription', true ); 
-	     }
-	}
 	public static function zcwc_init() {
 		if (!self::$initiated) {
 			self::zcwc_init_hooks();
@@ -43,9 +37,6 @@ class ZohoCampaign {
 		/**
 		 * Update the order meta with field value
 		 **/
-		add_action('woocommerce_checkout_update_order_meta', array('ZohoCampaign','my_custom_checkout_field_update_order_meta'));
-		add_action( 'user_register', array('ZohoCampaign','zcwc_registration_save', 10, 1 ));
-		add_action( 'profile_update', array('ZohoCampaign','zcwc_registration_save', 10, 1 ));
 		add_action('woocommerce_after_cart_totals',array('ZohoCampaign','zcwc_checkout_started'));
 		add_action('woocommerce_before_checkout_billing_form',array('ZohoCampaign','zcwc_checkout_started'));
 		add_action('woocommerce_cart_item_removed',array('ZohoCampaign','zcwc_checkout_started'));

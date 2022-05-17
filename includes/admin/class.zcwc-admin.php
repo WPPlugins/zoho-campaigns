@@ -6,6 +6,7 @@ define( 'ZC4WP__CLIENT_ID', '1000.FHN7CDW7YTSV62725E8VMO2AQ66TYH' );
 define( 'ZC4WP__CLIENT_SECRET_COM', '939da91118ca937829901b04971c4755363bb9a529' );
 define( 'ZC4WP__CLIENT_SECRET_EU', 'cee48631d42e36150129c7014838a12183db194b90' );
 define( 'ZC4WP__CLIENT_SECRET_IN', '25c30240dea1bdc0f8b5fecb272c01f8a43fe0e29b' );
+define( 'ZC4WP__CLIENT_SECRET_AU', '738ce3404a5e1f36078555f7a776b152fddc484f18' );
 
 class ZohoCampaign_Admin {
 
@@ -90,6 +91,10 @@ class ZohoCampaign_Admin {
 	 			case 'in':
 	 			return ZC4WP__CLIENT_SECRET_IN;
 	 			break;
+
+	 			case 'com.au':
+	 			return ZC4WP__CLIENT_SECRET_AU;
+	 			break;
 		 	}
 		 }
 	}
@@ -142,7 +147,7 @@ class ZohoCampaign_Admin {
 			$params = [
 			    'app_name' => 'Zoho Campaigns',
 			    'scope' => 'read_write',
-			    'user_id' => get_site_url(). '_' .get_bloginfo( 'name' ). '_' .get_woocommerce_currency(). '_' . wc_timezone_string() . '_' .$user_id,
+			   'user_id' => get_site_url(). '_' .get_bloginfo( 'name' ). '_' .get_woocommerce_currency(). '_GMT_' .$user_id,
 			    'return_url' => get_admin_url('') .'admin.php?page=zc-wc',
 			    'callback_url' => ZC4WP__CAMPAIGN_URL . $zcwc_domname . '/ua/wcaction'
 			];
@@ -610,6 +615,8 @@ class ZohoCampaign_Admin {
 			$loc = $_GET['location'];
 			if($loc == 'in' || $loc == 'eu')
 				$zcwc_domname = $loc;
+			else if($loc == 'au')
+				$zcwc_domname = 'com.au';
 		}
 		update_option("zcwc_domname",$zcwc_domname);
 		$req_time = time();
@@ -815,7 +822,7 @@ class ZohoCampaign_Admin {
 		      wp_safe_redirect(get_admin_url('') ."admin.php?page=zc-wc"); 
 		      exit();
 		    }
-			else if(isset($_GET['success']) && $_GET['success'] == 1 && isset($_GET['user_id']))
+			else if(isset($_GET['user_id']))
 			{
 				self::zcwc_update_integration_data();
 				wp_safe_redirect(get_admin_url('') ."admin.php?page=zc-wc");				
