@@ -16,7 +16,7 @@ class ZohoCampaign_Admin {
 	const INVISIBLE = 3;
 
 	private static $initiated = false;
-	
+
 	public static function zcwc_init() {
 		if (!self::$initiated) {
 			self::zcwc_init_hooks();
@@ -32,7 +32,7 @@ class ZohoCampaign_Admin {
 		// Admin-Post
 		add_action( 'current_screen', array( 'ZohoCampaign_Admin', 'zcwc_admin_texts' ) );
 
-		// Ajax-Post 
+		// Ajax-Post
 		add_action( 'wp_ajax_zcwc_connect', array( 'ZohoCampaign_Admin', 'zcwc_connect' ));
 		add_action( 'wp_ajax_zcwc_disconnect', array( 'ZohoCampaign_Admin', 'zcwc_disconnect' ));
 		add_action( 'wp_ajax_zcwc_fetch_form', array( 'ZohoCampaign_Admin', 'zcwc_fetch_form' ));
@@ -62,7 +62,7 @@ class ZohoCampaign_Admin {
 			{
 				$text = sprintf( 'If you enjoy using <strong>Zoho Campaigns</strong>, please <a href="%s" target="_blank" class="zmhub-rating-link" >leave us a ★★★★★ rating</a>. A huge thanks in advance!', 'https://wordpress.org/support/plugin/zoho-campaigns/reviews/?rate=5#new-post' );
 			}
-			else 
+			else
 			 $text = sprintf( 'Thanks for using <a href="%s" target="_blank"> Zoho Campaigns</a>.', 'https://wordpress.org/plugins/zoho-campaigns' );
 		}
 		return $text;
@@ -165,7 +165,7 @@ class ZohoCampaign_Admin {
 		wp_die();
 	}
 
-	public function zcwc_add_list() {
+	public static function zcwc_add_list() {
 
 		if ( ! current_user_can( 'manage_options' ) ) {
 			die();
@@ -190,7 +190,7 @@ class ZohoCampaign_Admin {
 					    {
 					    	if(get_user_meta($user->ID, 'zcwc_newsletter_subscription', true) == '')
 					    	{
-					    		add_user_meta( $user->id, 'zcwc_newsletter_subscription', true ); 
+					    		add_user_meta( $user->id, 'zcwc_newsletter_subscription', true );
 					    	}
 					    }
 					}
@@ -202,7 +202,7 @@ class ZohoCampaign_Admin {
 					if (!empty($users)) {
 					    foreach ($users as $user)
 					    {
-					      delete_user_meta( $user->id, 'zcwc_newsletter_subscription', true ); 
+					      delete_user_meta( $user->id, 'zcwc_newsletter_subscription', true );
 					    }
 					}
 				}
@@ -229,13 +229,13 @@ class ZohoCampaign_Admin {
 			if( wp_remote_retrieve_response_code( $response ) == 200 ) {
 				$response_body = json_decode($response['body'],true);
 				if($response_body['code'] == 200)
-				{	
+				{
 					$new_response = self::zcwc_http_request('/api/v2/woocommerce/storestats?' .$query_string,'GET','');
 					$new_response_body = json_decode($new_response['body'],true);
 					if($new_response_body['account_status'] && $new_response_body['account_status'] == 0 )
 					{
 						self::zcwc_integration_disconnect();
-						wp_safe_redirect(get_admin_url('') ."admin.php?page=zc-wc"); 
+						wp_safe_redirect(get_admin_url('') ."admin.php?page=zc-wc");
 	      					exit();
 					}
 					update_option('zcwc_store_stats',serialize($new_response_body));
@@ -260,7 +260,7 @@ class ZohoCampaign_Admin {
 		if (!empty($users)) {
    		 foreach ($users as $user)
     		{
-      			delete_user_meta( $user->id, 'zcwc_newsletter_subscription'); 
+      			delete_user_meta( $user->id, 'zcwc_newsletter_subscription');
     		}
 		}
 		delete_option('zcwc_store_stats');
@@ -286,14 +286,14 @@ class ZohoCampaign_Admin {
 	}
 
 
-    // Change Form Status 
+    // Change Form Status
 	public static function zcwc_change_form_status() {
 
 		if ( ! current_user_can( 'manage_options' ) ) {
 			die();
 		}
 		check_ajax_referer( 'mh-ajax-nonce', 'security' );
-		global $wpdb; 
+		global $wpdb;
 		$table = $wpdb->prefix . 'zcwc_forms';
 	    $id = intval( $_POST['id'] );
 	    $form_data = $wpdb->get_row( "SELECT * FROM " .$table. " WHERE id =" .$id );
@@ -312,7 +312,7 @@ class ZohoCampaign_Admin {
 	    {
 	    	echo esc_html("unsuccessful");
 	    }
-		wp_die(); 
+		wp_die();
 	}
 
 	public static function zcwc_http_request($endpoint,$req_type,$params) {
@@ -344,23 +344,23 @@ class ZohoCampaign_Admin {
 		if(!empty($allforms) && !array_search($data['id'], $allforms) != false)
 		{
 			$newdata = array(
-          	'form_name' => sanitize_text_field($data['name']), 
-          	'form_type' => sanitize_text_field($data['type']), 
-          	'list_name' => sanitize_text_field($data['list_name']), 
-			); 
+          	'form_name' => sanitize_text_field($data['name']),
+          	'form_type' => sanitize_text_field($data['type']),
+          	'list_name' => sanitize_text_field($data['list_name']),
+			);
 			$res = $wpdb->update($zmh_tbl_name,$newdata, array( 'form_id' => sanitize_text_field($data['id']) ), array( '%s' ,'%s' , '%s'), array( '%s' ) );
 			unset($allforms[array_search(sanitize_text_field($data['id']), $allforms)]);
 		}
 		else
 		{
 			$newdata = array(
-			'form_id' => sanitize_text_field($data['id']), 
-          	'form_name' => sanitize_text_field($data['name']), 
-          	'form_type' => sanitize_text_field($data['type']), 
-          	'list_name' => sanitize_text_field($data['list_name']), 
-          	'url' => esc_url_raw($data['url']), 
-          	'created_time' => sanitize_text_field($data['created_time']), 
-			); 
+			'form_id' => sanitize_text_field($data['id']),
+          	'form_name' => sanitize_text_field($data['name']),
+          	'form_type' => sanitize_text_field($data['type']),
+          	'list_name' => sanitize_text_field($data['list_name']),
+          	'url' => esc_url_raw($data['url']),
+          	'created_time' => sanitize_text_field($data['created_time']),
+			);
 			$wpdb->insert($zmh_tbl_name,$newdata );
 		}
 	}
@@ -392,9 +392,9 @@ class ZohoCampaign_Admin {
 			if(!empty($allforms) && self::zcwc_search_array($allforms,$singleform['id']))
 			{
 				$newdata = array(
-	          	'form_name' => sanitize_text_field($singleform['name']), 
-	          	'form_type' => sanitize_text_field($singleform['type']), 
-	          	'list_name' => sanitize_text_field($singleform['list_name']), 
+	          	'form_name' => sanitize_text_field($singleform['name']),
+	          	'form_type' => sanitize_text_field($singleform['type']),
+	          	'list_name' => sanitize_text_field($singleform['list_name']),
 				);
 				$res = $wpdb->update($tblname,$newdata, array( 'form_id' => sanitize_text_field($singleform['id']) ), array( '%s' ,'%s' , '%s', '%d'), array( '%s' ) );
 				unset($allforms[array_search($singleform['id'], $allforms)]);
@@ -402,26 +402,26 @@ class ZohoCampaign_Admin {
 			else
 			{
 				$newdata = array(
-				'form_id' => sanitize_text_field($singleform['id']), 
-	          	'form_name' => sanitize_text_field($singleform['name']), 
-	          	'form_type' => sanitize_text_field($singleform['type']), 
-	          	'list_name' => sanitize_text_field($singleform['list_name']), 
-	          	'url' => esc_url_raw($singleform['url']), 
-	          	'created_time' => intval($singleform['created_time']), 
-				); 
-				$wpdb->query( $wpdb->prepare( 
+				'form_id' => sanitize_text_field($singleform['id']),
+	          	'form_name' => sanitize_text_field($singleform['name']),
+	          	'form_type' => sanitize_text_field($singleform['type']),
+	          	'list_name' => sanitize_text_field($singleform['list_name']),
+	          	'url' => esc_url_raw($singleform['url']),
+	          	'created_time' => intval($singleform['created_time']),
+				);
+				$wpdb->query( $wpdb->prepare(
 					"
 						INSERT INTO $tblname
 						( form_id, form_name, form_type, list_name, url, created_time )
 						VALUES ( %s, %s, %s, %s, %s, %d )
-					", 
+					",
 				        array(
-						'form_id' => sanitize_text_field($singleform['id']), 
-			          	'form_name' => sanitize_text_field($singleform['name']), 
-			          	'form_type' => sanitize_text_field($singleform['type']), 
-			          	'list_name' => sanitize_text_field($singleform['list_name']), 
-			          	'url' => esc_url_raw($singleform['url']), 
-			          	'created_time' => intval($singleform['created_time']), 
+						'form_id' => sanitize_text_field($singleform['id']),
+			          	'form_name' => sanitize_text_field($singleform['name']),
+			          	'form_type' => sanitize_text_field($singleform['type']),
+			          	'list_name' => sanitize_text_field($singleform['list_name']),
+			          	'url' => esc_url_raw($singleform['url']),
+			          	'created_time' => intval($singleform['created_time']),
 						)
 				) );
 			}
@@ -430,8 +430,8 @@ class ZohoCampaign_Admin {
 			{
 				foreach ($allforms as $singleform) {
 					$newdata = array(
-			          	'status' => self::DELETED, 
-					); 
+			          	'status' => self::DELETED,
+					);
 					$res = $wpdb->update($tblname,$newdata, array( 'form_id' => sanitize_text_field($singleform['form_id']) ), array('%d'), array( '%s' ) );
 				}
 			}
@@ -455,7 +455,7 @@ class ZohoCampaign_Admin {
 			echo esc_html("An internal error occured while processing your request, Please try again in some time.");
 		}
 		else {
-			    if(isset($response_body['count']) && intval($response_body['count']) != 0) 
+			    if(isset($response_body['count']) && intval($response_body['count']) != 0)
 			    {
 			    	$totalFormsCount = $response_body['count'];
 			    	$from = 1;
@@ -471,15 +471,15 @@ class ZohoCampaign_Admin {
 						{
 		    				$response_body = json_decode($response['body'],true);
 		    			}
-	    				foreach($response_body['forms'] as $singleform) { 
+	    				foreach($response_body['forms'] as $singleform) {
 					    	$newform = array(
-							'id' => sanitize_text_field($singleform['id']), 
-				          	'name' => sanitize_text_field($singleform['name']), 
-				          	'type' => sanitize_text_field($singleform['type']), 
-				          	'list_name' => sanitize_text_field($singleform['list_name']), 
-				          	'url' => esc_url_raw($singleform['url']), 
-				          	'created_time' => sanitize_text_field($singleform['created_time']), 
-							); 
+							'id' => sanitize_text_field($singleform['id']),
+				          	'name' => sanitize_text_field($singleform['name']),
+				          	'type' => sanitize_text_field($singleform['type']),
+				          	'list_name' => sanitize_text_field($singleform['list_name']),
+				          	'url' => esc_url_raw($singleform['url']),
+				          	'created_time' => sanitize_text_field($singleform['created_time']),
+							);
 							array_push($allFetchedForms, $newform);
 						}
 						$totalFormsCount -= 26;
@@ -496,12 +496,12 @@ class ZohoCampaign_Admin {
 
 	public static function zcwc_get_short_code()
 	{
-		
+
 		if ( ! current_user_can( 'manage_options' ) ) {
 			die();
 		}
 		check_ajax_referer( 'mh-ajax-nonce', 'security' );
-		global $wpdb; 
+		global $wpdb;
 		$table = $wpdb->prefix . 'zcwc_forms';
 	    $id = intval( $_POST['id'] );
 	    $form_data = $wpdb->get_row( "SELECT * FROM " .$table. " WHERE id =" .$id );
@@ -517,7 +517,7 @@ class ZohoCampaign_Admin {
 	    {
 	    	echo esc_html("unsuccessful");
 	    }
-		wp_die(); 
+		wp_die();
 	}
 
 	public static function zcwc_refresh_forms_event_hook()
@@ -546,7 +546,7 @@ class ZohoCampaign_Admin {
 
 	protected static function zcwc_icon_svg()
     	{
-       return base64_encode('<?xml version="1.0" encoding="UTF-8"?> <svg enable-background="new 0 0 530 477" fill="#ffffff" style="height:34px;width:34px" version="1.1" viewBox="0 0 530 477" 
+       return base64_encode('<?xml version="1.0" encoding="UTF-8"?> <svg enable-background="new 0 0 530 477" fill="#ffffff" style="height:34px;width:34px" version="1.1" viewBox="0 0 530 477"
        	xml:space="preserve" xmlns="http://www.w3.org/2000/svg"><style type="text/css">.st0{fill-rule:evenodd;clip-rule:evenodd;</style>
 		<path class="st0" d="m470.4 24.1c10.5 6.1 14.1 19.5 8 30l-86.1 149.3c-6.1 10.5-19.5 14.1-30 8s-14.1-19.5-8-30l86.1-149.3c6.1-10.4 19.5-14.1 30-8z"/>
 		<path class="st0" d="m479.6 36.1 0.1 0.5c3.1 11.6-3.7 23.4-15.3 26.6h-0.1l-100 26.7c-11.6 3.1-23.5-3.8-26.6-15.4l-0.1-0.5c-3.1-11.6 3.7-23.4 15.3-26.6h0.1l100-26.7c11.6-3.1 23.5 3.8 26.6 15.4z"/>
@@ -581,7 +581,7 @@ class ZohoCampaign_Admin {
 		$auth_params = array(
 					'client_id' => ZC4WP__CLIENT_ID,
 					'response_type' => 'code',
-					'scope' => 'ZohoCampaigns.forms.READ,ZohoCampaigns.userinfo.READ',					
+					'scope' => 'ZohoCampaigns.forms.READ,ZohoCampaigns.userinfo.READ',
 					'redirect_uri'    => 'https://campaigns.zoho.com/ua/wpredirect',
 					'prompt'          => 'consent',
 					'access_type'     => 'offline',
@@ -722,14 +722,14 @@ class ZohoCampaign_Admin {
 
 		    wp_register_style('zcfonts', plugin_dir_url(  __FILE__ ) . '../../assets/css/old/zcfonts.css', array(), ZC4WP_VERSION );
 		    wp_enqueue_style('zcfonts');
-		                
+
 		    wp_enqueue_script( 'jquery');
 		    wp_enqueue_script( 'jquery-ui-datepicker');
 
 		    wp_enqueue_script( 'mh_functions_js', plugin_dir_url(  __FILE__ ) . '../../assets/js/mh-functions.js', array('jquery'), ZC4WP_VERSION  );
 		    wp_enqueue_script( 'mh_onload_js', plugin_dir_url(  __FILE__ ) . '../../assets/js/mh-onload.js', array('jquery'), ZC4WP_VERSION  );
 
-		   
+
   			wp_register_style( 'mh-jquery-ui', 'https://code.jquery.com/ui/1.12.1/themes/Redmond/jquery-ui.css' );
     		wp_enqueue_style( 'mh-jquery-ui' );
 
@@ -744,7 +744,7 @@ class ZohoCampaign_Admin {
 		 if(isset($mh_Object[$value]))
 		 {
 		 	return $mh_Object[$value];
-		 }	
+		 }
 		 else return false;
 	}
 
@@ -819,13 +819,13 @@ class ZohoCampaign_Admin {
 			if(isset($_GET['success']) && $_GET['success'] == 0)
 		    {
 		      update_option('zcwc_error_msg',"Integration with Zoho Campaigns has been denied");
-		      wp_safe_redirect(get_admin_url('') ."admin.php?page=zc-wc"); 
+		      wp_safe_redirect(get_admin_url('') ."admin.php?page=zc-wc");
 		      exit();
 		    }
 			else if(isset($_GET['user_id']))
 			{
 				self::zcwc_update_integration_data();
-				wp_safe_redirect(get_admin_url('') ."admin.php?page=zc-wc");				
+				wp_safe_redirect(get_admin_url('') ."admin.php?page=zc-wc");
 			}
 			else {
 					if(get_option('zcwc_integration') == 1)
@@ -843,10 +843,10 @@ class ZohoCampaign_Admin {
 						else if(isset($new_response_body['account_status']) && $new_response_body['account_status'] == 0 )
 						{
 							self::zcwc_integration_disconnect();
-							wp_safe_redirect(get_admin_url('') ."admin.php?page=zc-wc"); 
+							wp_safe_redirect(get_admin_url('') ."admin.php?page=zc-wc");
 		      				exit();
 						}
-						else 
+						else
 						{
 							update_option('zcwc_store_stats',serialize($new_response_body));
 						}
@@ -857,10 +857,10 @@ class ZohoCampaign_Admin {
 		}
 		else
 		{
-			self::zcwc_view( 'conf' );	
+			self::zcwc_view( 'conf' );
 			delete_option('zcwc_error_msg');
 		}
-		
+
 	}
 
 
@@ -902,7 +902,7 @@ class ZohoCampaign_Admin {
 		delete_option('zcwc_token_details');
 	}
 
-	// Runs on Activation, Any meta changes will be updated to the table. 
+	// Runs on Activation, Any meta changes will be updated to the table.
 	public static function zcwc_create_mhforms_table()
 	{
 		if ( ! current_user_can( 'manage_options' ) ) {

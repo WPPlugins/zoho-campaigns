@@ -2,7 +2,7 @@
 /*
    Plugin Name:Zoho Campaigns
    Plugin URI:https://help.zoho.com/portal/kb/articles/zoho-campaigns-plugin-for-wordpress-version-2
-   Version:2.0.4
+   Version:2.0.5
    Author:Zoho Campaigns
    Author URI:https://www.zoho.com/campaigns/
    Description:With the Zoho Campaigns plugin, convert your website visitors into leads by embedding signup forms on your Wordpress pages, sync your WooCommerce store's details, and conveniently set up targeted e-commerce campaigns using workflows. 
@@ -25,7 +25,7 @@
 // Prevent direct accesss
 defined( 'ABSPATH' ) or exit;
 
-define( 'ZC4WP_VERSION', '2.0.4' );
+define( 'ZC4WP_VERSION', '2.0.5' );
 define( 'ZC4WP__MINIMUM_WP_VERSION', '5.0' );
 define( 'ZC4WP__PLUGIN_DIR', plugin_dir_path( __FILE__ ) );
 define( 'ZC4WP__ACCOUNTS_URL', 'https://accounts.zoho.' );
@@ -34,12 +34,12 @@ define( 'ZC4WP__CAMPAIGN_URL', 'https://campaigns.zoho.' );
 function zcwc_registration_save( $user_id ) {
     if(isset($_POST['zc_optin_checkbox']) && get_user_meta($user_id, 'zcwc_newsletter_subscription', true) == '')
      {
-        add_user_meta( $user_id, 'zcwc_newsletter_subscription', true ); 
+        add_user_meta( $user_id, 'zcwc_newsletter_subscription', true );
      }
   }
 require_once( ZC4WP__PLUGIN_DIR . 'includes/class.zcwc.php' );
 require_once( ZC4WP__PLUGIN_DIR . 'includes/shortcode-adder-php.php' );
-add_action( 'init', array( 'ZohoCampaign', 'zcwc_init' ) ); 
+add_action( 'init', array( 'ZohoCampaign', 'zcwc_init' ) );
 add_action( 'user_register', 'zcwc_registration_save', 10, 1 );
 add_action( 'profile_update', 'zcwc_registration_save', 10, 1 );
 
@@ -48,6 +48,6 @@ register_deactivation_hook( __FILE__, array('ZohoCampaign', 'zcwc_plugin_deactiv
 
 if ( is_admin() ) {
   require_once( ZC4WP__PLUGIN_DIR . 'includes/admin/class.zcwc-admin.php' );
-  add_action( 'init', array( 'ZohoCampaign_Admin', 'zcwc_init' ) );  
+  add_action( 'init', array( 'ZohoCampaign_Admin', 'zcwc_init' ) );
 }
 ?>
