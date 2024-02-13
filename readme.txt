@@ -2,8 +2,8 @@
 Contributors:Zoho Campaigns
 Tags: Email marketing, Marketing automation, Signup forms, Abandoned cart, WooCommerce
 Requires at least: 5.0
-Tested up to: 6.0
-Stable tag:2.0.5
+Tested up to: 6.1.1
+Stable tag:2.0.6
 License: BSD
 License URI: http://www.gnu.org/licenses/gpl-2.0.html
 
@@ -11,13 +11,13 @@ License URI: http://www.gnu.org/licenses/gpl-2.0.html
 
 = Zoho Campaigns =
 
-Zoho Campaigns is an email marketing software from Zoho’s suite of business applications. With Campaigns, you can create and send emails that drive more sales and maximize engagement. From delivering personalized email experiences to building loyal customers, get on a simplified email marketing process with contact management, customer-centric content, targeted nurturing, automated followups, and advanced conditional workflows. 
+Zoho Campaigns is an email marketing software from Zoho’s suite of business applications. With Campaigns, you can create and send emails that drive more sales and maximize engagement. From delivering personalized email experiences to building loyal customers, get on a simplified email marketing process with contact management, customer-centric content, targeted nurturing, automated followups, and advanced conditional workflows.
 
 = Signup Forms =
-Embed signup forms to your Wordpress site and entice your web visitors to sign up for your content. Once they sign up, they’re automatically added as leads in the respective mailing lists inside your Campaigns account.
+Embed signup forms to your Wordpress site and entice your web visitors to sign up for your content. Once they sign up, they are automatically added as leads in the respective mailing lists inside your Campaigns account.
 
 - You can fetch these signup forms from your Campaigns account and embed them on your site using short codes.
-- Instantly show or hide a signup form on your site through a control within Wordpress. 
+- Instantly show or hide a signup form on your site through a control within Wordpress.
 
 = Automated Workflows: =
 
@@ -27,7 +27,7 @@ Zoho Campaigns' plugin also helps you connect your complete WooCommerce store, w
 - Update seasoned customers and new buyers about your store's offers and promotions.
 - Instantly send cart abandonment messages for purchase completion.
 - Set up a welcome email series for recent buyers.
-- Qualify the top buyers and push them to your CRM system. 
+- Qualify the top buyers and push them to your CRM system.
 
 == Installation ==
 
@@ -78,6 +78,10 @@ In case, you are not sure on how to proceed with the Zoho Campaigns plugin, feel
 
 
 == Changelog ==
+= 2.0.6 =
+* Japan DC Support
+* Woocommerce Optin Issue Fix
+* Zoho Campaign Logo Update
 = 2.0.5 =
 * Minor issue fix.
 = 2.0.4 =
@@ -93,12 +97,12 @@ In case, you are not sure on how to proceed with the Zoho Campaigns plugin, feel
 = 2.0 =
 * Added WooCommerce integration.
 * API key is no longer supported and has been upgraded to OAuth 2.0
-* Forms created in the previous version of the plugin will no longer be supported. 
+* Forms created in the previous version of the plugin will no longer be supported.
 * You can only fetch signup forms created in Zoho Campaigns.
 * Short codes of signup forms created in the previous version will be active but they cannot be edited or viewed from this version.
 
 
 == Upgrade Notice ==
- 
+
 = 2.0 =
 Alert! We've made some major changes in the plugin with respect to signup forms and added WooCommerce integration, please check the change logs before updating the plugin.

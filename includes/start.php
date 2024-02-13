@@ -45,29 +45,14 @@ echo '<input type="hidden" name="mh-ajax-nonce" id="mh-ajax-nonce" value="' . wp
                     </div>
                 </div>
                 <div class="zmhauthenticatebox">
-                        <?php if ( in_array( 'woocommerce/woocommerce.php', apply_filters( 'active_plugins', get_option( 'active_plugins' ) ) ) ) {?>
-                                <img src="<?php echo esc_url( plugins_url('../assets/images/zcampaign-to-woocommerce.png', __FILE__ ) ); ?>" />
-                                 <div class="zmhauthenticatinr">
-                                    <h1>WooCommerce</h1>
-                                	<p>Connect your online store, send product promotional emails, and earn a greater return on your investment. Recover sales from abandoned carts, bring customers back to your store using automated email follow-ups, and much more.</p>
-                                    <div class="zmhauthenticatinbtn">
-                                        <button class="zmhbtn zmhpri zmhmb20"onclick="window.location = 'admin.php?page=zc-wc'">Proceed</button>
-                                    </div>
-                                </div>
-                    <?php } else {?>
-                                <div class="zcpwrmsg">
-                                    <i class="zcicon-alert-circle"></i>
-                                    <p>An active installation of WooCommerce plugin is required to integrate your store with Zoho Campaigns account</p>
-                                </div>
-                                 <img src="<?php echo esc_url( plugins_url('../assets/images/zcampaign-to-woocommerce.png', __FILE__ ) ); ?>" />
-                                 <div class="zmhauthenticatinr">
-                                    <h1>WooCommerce</h1>
-                                	<p>Connect your online store, send product promotional emails, and earn a greater return on your investment. Recover sales from abandoned carts, bring customers back to your store using automated email follow-ups, and much more.</p>
-                                    <div class="zmhauthenticatinbtn zcbtdis">
-                                        <button class="zmhbtn zmhpri zmhmb20">Proceed</button>
-                                    </div>
-                                </div>
-                    <?php } ?>
+                    <img src="<?php echo esc_url( plugins_url('../assets/images/zcampaign-to-woocommerce.png', __FILE__ ) ); ?>" />
+                     <div class="zmhauthenticatinr">
+                        <h1>WooCommerce</h1>
+                        <p>Connect your online store, send product promotional emails, and earn a greater return on your investment. Recover sales from abandoned carts, bring customers back to your store using automated email follow-ups, and much more.</p>
+                        <div class="zmhauthenticatinbtn">
+                            <button class="zmhbtn zmhpri zmhmb20"onclick="window.location = 'admin.php?page=zc-wc'">Proceed</button>
+                        </div>
+                    </div>
                 </div>
             </div>
         </div>

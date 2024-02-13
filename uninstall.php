@@ -5,7 +5,7 @@
  * Uninstalling Zoho Campaigns deletes user data, settings, tables, and options.
  *
  * @package Zoho Campaigns\Uninstaller
- * @version 2.0.5
+ * @version 2.0.6
  */
 
 defined( 'WP_UNINSTALL_PLUGIN' ) || exit;
@@ -18,7 +18,7 @@ function zcwc_dummy_get_parsed_val($key,$value) {
 		 if(isset($mh_Object[$value]))
 		 {
 		 	return $mh_Object[$value];
-		 }
+		 }	
 		 else return false;
 	}
 
@@ -34,7 +34,7 @@ $url= 'https://campaigns.zoho.' . $zcwc_domname . '/api/v2/woocommerce/deny?' . 
 			$response = wp_remote_request( $url, array(
 		    'method'      => 'POST',
 		    'headers'     => $headarray
-		    ) );
+		    ) );	
 delete_option('zcwc_store_stats');
 delete_option('zcwc_integration');
 delete_option('zcwc_intergration_details');
@@ -47,7 +47,7 @@ $users = $wp_user_query->get_results();
 if (!empty($users)) {
     foreach ($users as $user)
     {
-      delete_user_meta( $user->id, 'zcwc_newsletter_subscription', true );
+      delete_user_meta( $user->id, 'zcwc_newsletter_subscription', true ); 
     }
 }
 // Remove tables
@@ -55,7 +55,7 @@ global $wpdb;
 $table_name = $wpdb->prefix . 'zcwc_forms';
 $sql = "DROP TABLE IF EXISTS $table_name";
 $wpdb->query($sql);
-// Remove options
+// Remove options 
 delete_option('zcwc_script');
 delete_option('zcwc_script_setting');
 delete_option('zcwc_connect_time');

@@ -80,7 +80,7 @@ switch ($end) {
           <div style="" class="dtbl c rel   c">
             <?php if(get_option("zcwc_integration") == 2) { ?>
             <div style="animation-iteration-count: infinite;animation-name: spin;animation-timing-function: linear;" class="r50 abs animated zcrotate zcsyncrotate"><i class="zcicon-autorenew txtwhite f30 "></i></div>
-            <?php } elseif(get_option("zcwc_integration") == 1){?> 
+            <?php } elseif(get_option("zcwc_integration") == 1){?>
                     <div class="r50 p15 abs zcsynctick"><i class="zcicon-tick txtwhite f22"></i></div>
             <?php } ?>
             <img src="<?php echo esc_url( plugins_url('../assets/images/campaign-woocommerce-integration.png', __FILE__ ) ); ?>" alt="" width="600">
@@ -127,7 +127,7 @@ switch ($end) {
         </div>
          <?php if(get_option("zcwc_integration") == 1) {?>
            <div class="">
-            <input type="button" class="zmhbtn zmhpri zcwc-add-list" value="Associate List"> 
+            <input type="button" class="zmhbtn zmhpri zcwc-add-list" value="Associate List">
             <div class="zhmworcont" style="display: none;">
               <div class="zhmworlod">
                   <div></div>
@@ -165,7 +165,7 @@ switch ($end) {
             $zcwc_domname = get_option('zcwc_domname');
           }
           print_r(ZC4WP__CAMPAIGN_URL. $zcwc_domname . '/campaigns/org' .ZohoCampaign_Admin::zcwc_get_parsed_val('zcwc_store_stats','org_url_digest'). '/home.do#e-commerce'); ?>" target="_blank"
-          class="zmhbtn zmhpri">Open Zoho Campaigns</a></div><div class="tbl w100 
+          class="zmhbtn zmhpri">Open Zoho Campaigns</a></div><div class="tbl w100
         ">
         <div>
         <div class="vm w15 p10 fntwht400">Store Name:</div>
@@ -177,7 +177,7 @@ switch ($end) {
         </div>
         <div>
         <div class="vm  p10 fntwht400">Associated List:</div>
-        <div class="vm"><?php $zc_cur_list = ZohoCampaign_Admin::zcwc_get_parsed_val('zcwc_store_stats','listDigest'); 
+        <div class="vm"><?php $zc_cur_list = ZohoCampaign_Admin::zcwc_get_parsed_val('zcwc_store_stats','listDigest');
         $zcwc_lists = ZohoCampaign_Admin::zcwc_get_parsed_val('zcwc_intergration_details','listDetails');foreach($zcwc_lists as $key => $value){
           if($value == $zc_cur_list)
             echo $key;
@@ -271,7 +271,7 @@ switch ($end) {
         <div class="zcoptsetvalcot">
             <div class="zcoptsetval">
                 <h2>Advanced Checkbox Settings</h2>
-                <p>Choose the location of the opt-in checkbox at checkout, input one of the available<a href="https://docs.woocommerce.com/wc-apidocs/hook-docs.html" target="_blank"> WooCommerce form actions</a>.</p>
+                <p>Choose the location of the opt-in checkbox at checkout, input one of the available<a href="https://woocommerce.github.io/code-reference/hooks/hooks.html" target="_blank"> WooCommerce form actions</a>.</p>
             </div>
              <div class="zcoptsetval">
                 <input class="zcwc_optin_hook" type="text" value="<?php echo ZohoCampaign::zcwc_get_parsed_val('zcwc_optin_setting', 'hook'); ?>">

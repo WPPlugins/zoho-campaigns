@@ -7,6 +7,7 @@ define( 'ZC4WP__CLIENT_SECRET_COM', '939da91118ca937829901b04971c4755363bb9a529'
 define( 'ZC4WP__CLIENT_SECRET_EU', 'cee48631d42e36150129c7014838a12183db194b90' );
 define( 'ZC4WP__CLIENT_SECRET_IN', '25c30240dea1bdc0f8b5fecb272c01f8a43fe0e29b' );
 define( 'ZC4WP__CLIENT_SECRET_AU', '738ce3404a5e1f36078555f7a776b152fddc484f18' );
+define( 'ZC4WP__CLIENT_SECRET_JP', '9a46bf511b6c45bb629251afe00b4748d7b416514d' );
 
 class ZohoCampaign_Admin {
 
@@ -94,6 +95,10 @@ class ZohoCampaign_Admin {
 
 	 			case 'com.au':
 	 			return ZC4WP__CLIENT_SECRET_AU;
+	 			break;
+
+				case 'jp':
+	 			return ZC4WP__CLIENT_SECRET_JP;
 	 			break;
 		 	}
 		 }
@@ -544,17 +549,33 @@ class ZohoCampaign_Admin {
 		}
 	}
 
-	protected static function zcwc_icon_svg()
-    	{
-       return base64_encode('<?xml version="1.0" encoding="UTF-8"?> <svg enable-background="new 0 0 530 477" fill="#ffffff" style="height:34px;width:34px" version="1.1" viewBox="0 0 530 477"
-       	xml:space="preserve" xmlns="http://www.w3.org/2000/svg"><style type="text/css">.st0{fill-rule:evenodd;clip-rule:evenodd;</style>
-		<path class="st0" d="m470.4 24.1c10.5 6.1 14.1 19.5 8 30l-86.1 149.3c-6.1 10.5-19.5 14.1-30 8s-14.1-19.5-8-30l86.1-149.3c6.1-10.4 19.5-14.1 30-8z"/>
-		<path class="st0" d="m479.6 36.1 0.1 0.5c3.1 11.6-3.7 23.4-15.3 26.6h-0.1l-100 26.7c-11.6 3.1-23.5-3.8-26.6-15.4l-0.1-0.5c-3.1-11.6 3.7-23.4 15.3-26.6h0.1l100-26.7c11.6-3.1 23.5 3.8 26.6 15.4z"/>
-		<path class="st0" d="m454.5 21.2-0.5 0.1c-11.6 3.1-18.5 15-15.4 26.6v0.1l27 100.4c3.1 11.6 15.1 18.5 26.7 15.4l0.5-0.1c11.6-3.1 18.5-15 15.4-26.6v-0.1l-27-100.4c-3.1-11.6-15-18.5-26.7-15.4z"/>
-		<path class="st1" d="m42.7 165.5h326.7c12.6 0 22.7 10.2 22.7 22.7v4.2c0 12.6-10.2 22.7-22.7 22.7h-326.7c-12.5 0.1-22.7-10.1-22.7-22.7v-4.2c0-12.5 10.2-22.7 22.7-22.7z"/>
-		<path class="st1" d="m90.3 247.2h237.1c12.6 0 22.8 10.2 22.8 22.8v4.2c0 12.6-10.2 22.8-22.8 22.8h-237.1c-12.6 0-22.8-10.2-22.8-22.8v-4.2c0-12.6 10.2-22.8 22.8-22.8z"/>
-		<path class="st1" d="m127.2 327.1h155.5c12.6 0 22.7 10.2 22.7 22.7v4.2c0 12.6-10.2 22.7-22.7 22.7h-155.5c-12.6 0-22.7-10.2-22.7-22.7v-4.2c0-12.5 10.2-22.7 22.7-22.7z"/>
-		<path class="st1" d="m176.6 407.3h66.6c12.6 0 22.8 10.2 22.8 22.8v4.2c0 12.6-10.2 22.8-22.8 22.8h-66.6c-12.6 0-22.8-10.2-22.8-22.8v-4.3c0-12.5 10.2-22.7 22.8-22.7z"/></svg>');
+	protected static function zcwc_icon_svg()	{
+       	return base64_encode('<?xml version="1.0" encoding="utf-8"?>
+				<!-- Generator: Adobe Illustrator 24.1.0, SVG Export Plug-In . SVG Version: 6.00 Build 0)  -->
+				<svg version="1.1" id="Layer_1" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" x="0px" y="0px"
+					 viewBox="0 0 1024 1024" style="enable-background:new 0 0 1024 1024;" xml:space="preserve">
+				<style type="text/css">
+					.st0{fill:#E42427;}
+					.st1{fill:#226DB4;}
+					.st2{fill:#FFFFFF;}
+					.st3{fill:#E42527;}
+				</style>
+				<path class="st3" d="M1022.01,663.75L922.22,98.26c-6.46-36.61-34.17-65.09-70.6-72.53c-36.43-7.45-73.09,7.86-93.41,39
+					c-9.05,13.88-5.14,32.46,8.73,41.52c13.88,9.05,32.46,5.14,41.52-8.73c10.34-15.85,26.45-13.96,31.14-13
+					c4.69,0.96,20.24,5.54,23.53,24.18l99.79,565.48c2.12,11.99-3.2,20.49-6.56,24.5s-10.81,10.72-22.98,10.72H353.39
+					c-16.57,0-30,13.43-30,30s13.43,30,30,30h77.28l-54.64,150.96c-4.28,11.84-15.62,19.79-28.21,19.79H323.4
+					c-14.57,0-26.99-10.41-29.54-24.76L188.96,324.06l465.47-219.75c14.98-7.07,21.39-24.95,14.32-39.94
+					c-7.07-14.98-24.95-21.39-39.94-14.32L52.18,322.28C15.6,339.55-5.05,379.45,1.97,419.29l48.64,275.87
+					c7.6,43.09,44.87,74.37,88.63,74.37h67.81l27.73,156.33c7.64,43.04,44.9,74.28,88.62,74.28h24.42c37.77,0,71.77-23.86,84.63-59.37
+					l62.03-171.38h438.91c26.67,0,51.8-11.72,68.95-32.15C1019.47,716.8,1026.65,690.02,1022.01,663.75z M139.24,709.53
+					c-14.59,0-27.01-10.43-29.54-24.79L61.06,408.87c-2.34-13.28,4.54-26.58,16.74-32.34l54.93-25.93l63.68,358.93H139.24z"/>
+				<g>
+					<path class="st1" d="M496.54,500.91c-13.63,0-27.44-3.1-40.37-9.6L318,421.94c-14.81-7.44-20.78-25.47-13.35-40.27
+						c7.44-14.81,25.47-20.78,40.27-13.35l138.17,69.38c13.65,6.85,30.24,2.38,38.59-10.42L758.21,64.73
+						c9.05-13.88,27.64-17.79,41.52-8.73c13.88,9.05,17.79,27.64,8.73,41.52L571.94,460.06C554.8,486.32,526.08,500.91,496.54,500.91z"
+						/>
+				</g>
+				</svg>');
     	}
 
 	public static function zcwc_display_page() {
@@ -613,7 +634,7 @@ class ZohoCampaign_Admin {
 		if(isset($_GET['location']))
 		{
 			$loc = $_GET['location'];
-			if($loc == 'in' || $loc == 'eu')
+			if($loc == 'in' || $loc == 'eu' || $loc == 'jp')
 				$zcwc_domname = $loc;
 			else if($loc == 'au')
 				$zcwc_domname = 'com.au';
