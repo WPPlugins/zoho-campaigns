@@ -50,7 +50,12 @@ class ZohoCampaign {
 	public static function zcwc_form_sc($attr) {
 	  if( isset( $attr['id'] ) ) {
 	    $sc_id = $attr['id'] ;
-	    return self::zcwc_form_post($sc_id);
+			if (filter_var($sc_id, FILTER_VALIDATE_INT)!== false) {
+	    	return self::zcwc_form_post($sc_id);
+			}
+			else {
+				return false;
+			}
 		}
 	}
 

@@ -8,6 +8,7 @@ define( 'ZC4WP__CLIENT_SECRET_EU', 'cee48631d42e36150129c7014838a12183db194b90' 
 define( 'ZC4WP__CLIENT_SECRET_IN', '25c30240dea1bdc0f8b5fecb272c01f8a43fe0e29b' );
 define( 'ZC4WP__CLIENT_SECRET_AU', '738ce3404a5e1f36078555f7a776b152fddc484f18' );
 define( 'ZC4WP__CLIENT_SECRET_JP', '9a46bf511b6c45bb629251afe00b4748d7b416514d' );
+define( 'ZC4WP__CLIENT_SECRET_CA', 'd6570ebc2d2a82c5453849f49279c9d2a04f02b078');
 
 class ZohoCampaign_Admin {
 
@@ -100,6 +101,10 @@ class ZohoCampaign_Admin {
 				case 'jp':
 	 			return ZC4WP__CLIENT_SECRET_JP;
 	 			break;
+
+				case 'ca':
+				return ZC4WP__CLIENT_SECRET_CA;
+				break;
 		 	}
 		 }
 	}
@@ -149,12 +154,16 @@ class ZohoCampaign_Admin {
 			{
 				$zcwc_domname = get_option('zcwc_domname');
 			}
+			$campaign_url = ZC4WP__CAMPAIGN_URL;
+			if($zcwc_domname=='ca')	{
+					$campaign_url = ZC4WP__CAMPAIGN_URL_CA;
+			}
 			$params = [
 			    'app_name' => 'Zoho Campaigns',
 			    'scope' => 'read_write',
 			   'user_id' => get_site_url(). '_' .get_bloginfo( 'name' ). '_' .get_woocommerce_currency(). '_GMT_' .$user_id,
 			    'return_url' => get_admin_url('') .'admin.php?page=zc-wc',
-			    'callback_url' => ZC4WP__CAMPAIGN_URL . $zcwc_domname . '/ua/wcaction'
+			    'callback_url' => $campaign_url . $zcwc_domname . '/ua/wcaction'
 			];
 			$query_string = http_build_query( $params );
 			echo ($store_url . $endpoint . '?' . $query_string);
@@ -301,22 +310,24 @@ class ZohoCampaign_Admin {
 		global $wpdb;
 		$table = $wpdb->prefix . 'zcwc_forms';
 	    $id = intval( $_POST['id'] );
-	    $form_data = $wpdb->get_row( "SELECT * FROM " .$table. " WHERE id =" .$id );
-	    if(!is_null($form_data))
-	    {
-	    	$form_status = $form_data->status;
-	    	if($form_status == self::VISIBLE ||  $form_status == self::INVISIBLE)
-	    	{
-	    		$form_status = ($form_status == self::INVISIBLE ? self::VISIBLE : self::INVISIBLE);
-	    		$res = $wpdb->update( $table, array( 'status' => $form_status ), array( 'id' => $id ), array( '%d' ), array( '%d' ) );
-	    		echo esc_html("successful");
-	    	}
-	    	else echo esc_html("unsuccessful");
-	    }
-	    else
-	    {
-	    	echo esc_html("unsuccessful");
-	    }
+			if (filter_var($id, FILTER_VALIDATE_INT)!== false) {
+		    $form_data = $wpdb->get_row( "SELECT * FROM " .$table. " WHERE id =" .$id );
+		    if(!is_null($form_data))
+		    {
+		    	$form_status = $form_data->status;
+		    	if($form_status == self::VISIBLE ||  $form_status == self::INVISIBLE)
+		    	{
+		    		$form_status = ($form_status == self::INVISIBLE ? self::VISIBLE : self::INVISIBLE);
+		    		$res = $wpdb->update( $table, array( 'status' => $form_status ), array( 'id' => $id ), array( '%d' ), array( '%d' ) );
+		    		echo esc_html("successful");
+		    	}
+		    	else echo esc_html("unsuccessful");
+		    }
+		    else
+		    {
+		    	echo esc_html("unsuccessful");
+		    }
+		}
 		wp_die();
 	}
 
@@ -327,8 +338,12 @@ class ZohoCampaign_Admin {
 		{
 			$zcwc_domname = get_option('zcwc_domname');
 		}
+		$campaign_url = ZC4WP__CAMPAIGN_URL;
+		if($zcwc_domname=='ca')	{
+				$campaign_url = ZC4WP__CAMPAIGN_URL_CA;
+		}
 		$headarray = array('Authorization' => 'Zoho-oauthtoken '. self::zcwc_get_parsed_val('zcwc_token_details','access_token') );
-		$auth_url = ZC4WP__CAMPAIGN_URL. $zcwc_domname . $endpoint;
+		$auth_url = $campaign_url. $zcwc_domname . $endpoint;
 		$response = wp_remote_request( $auth_url, array(
 	    'method'      => $req_type,
 	    'timeout'     => 45,
@@ -509,19 +524,21 @@ class ZohoCampaign_Admin {
 		global $wpdb;
 		$table = $wpdb->prefix . 'zcwc_forms';
 	    $id = intval( $_POST['id'] );
-	    $form_data = $wpdb->get_row( "SELECT * FROM " .$table. " WHERE id =" .$id );
-	    if(!is_null($form_data))
-	    {
-    		$res = $wpdb->update( $table, array( 'status' => self::VISIBLE ), array( 'id' => $id ), array( '%d' ), array( '%d' ) );
-    		if($res)
-    			echo esc_html("successful");
-    		else
-    			echo esc_html("unsuccessful");
-	    }
-	    else
-	    {
-	    	echo esc_html("unsuccessful");
-	    }
+			if (filter_var($id, FILTER_VALIDATE_INT)!== false) {
+		    $form_data = $wpdb->get_row( "SELECT * FROM " .$table. " WHERE id =" .$id );
+		    if(!is_null($form_data))
+		    {
+	    		$res = $wpdb->update( $table, array( 'status' => self::VISIBLE ), array( 'id' => $id ), array( '%d' ), array( '%d' ) );
+	    		if($res)
+	    			echo esc_html("successful");
+	    		else
+	    			echo esc_html("unsuccessful");
+		    }
+		    else
+		    {
+		    	echo esc_html("unsuccessful");
+		    }
+		}
 		wp_die();
 	}
 
@@ -638,6 +655,8 @@ class ZohoCampaign_Admin {
 				$zcwc_domname = $loc;
 			else if($loc == 'au')
 				$zcwc_domname = 'com.au';
+			else if($loc=='ca')
+					$zcwc_domname = 'ca';
 		}
 		update_option("zcwc_domname",$zcwc_domname);
 		$req_time = time();
@@ -648,7 +667,11 @@ class ZohoCampaign_Admin {
 					'code'          => $_GET['code'],
 					'redirect_uri'    => esc_url('https://campaigns.zoho.com/ua/wpredirect'),
 				);
-		$auth_url = esc_url(ZC4WP__ACCOUNTS_URL. $zcwc_domname. '/oauth/v2/token');
+		$account_url = ZC4WP__ACCOUNTS_URL;
+		if($zcwc_domname=='ca')	{
+				$account_url = ZC4WP__ACCOUNTS_URL_CA;
+		}
+		$auth_url = esc_url($account_url. $zcwc_domname. '/oauth/v2/token');
 		$response = wp_remote_post( $auth_url, array(
 	    'method'      => 'POST',
 	    'timeout'     => 45,
@@ -696,8 +719,12 @@ class ZohoCampaign_Admin {
 		{
 			$zcwc_domname = get_option('zcwc_domname');
 		}
+		$account_url = ZC4WP__ACCOUNTS_URL;
+		if($zcwc_domname=='ca')	{
+				$account_url = ZC4WP__ACCOUNTS_URL_CA;
+		}
 		$headarray = array('Authorization' => 'Zoho-oauthtoken '. self::zcwc_get_parsed_val('zcwc_token_details','access_token'));
-		$auth_url = esc_url(ZC4WP__ACCOUNTS_URL. $zcwc_domname. '/oauth/user/info');
+		$auth_url = esc_url($account_url. $zcwc_domname. '/oauth/user/info');
 		$response = wp_remote_get( $auth_url, array(
 	    'method'      => 'GET',
 	    'timeout'     => 45,
@@ -798,7 +825,11 @@ class ZohoCampaign_Admin {
 					'client_secret'     => self::zcwc_return_constant_val('CLIENT_SECRET', $zcwc_domname),
 					'refresh_token'          => $ref_token,
 				);
-		$auth_url = ZC4WP__ACCOUNTS_URL. $zcwc_domname . '/oauth/v2/token';
+		$account_url = ZC4WP__ACCOUNTS_URL;
+		if($zcwc_domname=='ca')	{
+				$account_url = ZC4WP__ACCOUNTS_URL_CA;
+		}
+		$auth_url = esc_url($account_url. $zcwc_domname. '/oauth/v2/token');
 		$response = wp_remote_post( $auth_url, array(
 	    'method'      => 'POST',
 	    'timeout'     => 45,

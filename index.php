@@ -2,12 +2,12 @@
 /*
    Plugin Name:Zoho Campaigns
    Plugin URI:https://help.zoho.com/portal/kb/articles/zoho-campaigns-plugin-for-wordpress-version-2
-   Version:2.0.6
+   Version:2.0.7
    Author:Zoho Campaigns
    Author URI:https://www.zoho.com/campaigns/
-   Description:With the Zoho Campaigns plugin, convert your website visitors into leads by embedding signup forms on your Wordpress pages, sync your WooCommerce store's details, and conveniently set up targeted e-commerce campaigns using workflows.Â
+   Description:With the Zoho Campaigns plugin, convert your website visitors into leads by embedding signup forms on your Wordpress pages, sync your WooCommerce store's details, and conveniently set up targeted e-commerce campaigns using workflows.
    WC requires at least: 3.7.1
-   WC tested up to: 6.4.1
+   WC tested up to: 8.5.1
 */
 /*
     Copyright (c) 2019, ZOHO CORPORATION
@@ -25,11 +25,13 @@
 // Prevent direct accesss
 defined( 'ABSPATH' ) or exit;
 
-define( 'ZC4WP_VERSION', '2.0.6' );
+define( 'ZC4WP_VERSION', '2.0.7' );
 define( 'ZC4WP__MINIMUM_WP_VERSION', '5.0' );
 define( 'ZC4WP__PLUGIN_DIR', plugin_dir_path( __FILE__ ) );
 define( 'ZC4WP__ACCOUNTS_URL', 'https://accounts.zoho.' );
+define( 'ZC4WP__ACCOUNTS_URL_CA', 'https://accounts.zohocloud.' );
 define( 'ZC4WP__CAMPAIGN_URL', 'https://campaigns.zoho.' );
+define( 'ZC4WP__CAMPAIGN_URL_CA', 'https://campaigns.zohocloud.' );
 
 function zcwc_registration_save( $user_id ) {
     if(isset($_POST['zc_optin_checkbox']) && get_user_meta($user_id, 'zcwc_newsletter_subscription', true) == '')
