@@ -266,6 +266,10 @@ class ZohoCampaign_Admin {
 	}
 	public static function zcwc_integration_disconnect()
 	{
+		if ( ! current_user_can( 'manage_options' ) ) {
+			die();
+		}
+		check_ajax_referer( 'mh-ajax-nonce', 'security' );
 		$query_string = http_build_query(['integrationIdDigest' => self::zcwc_get_parsed_val('zcwc_intergration_details','integration_digest')]);
 		$response = self::zcwc_http_request('/api/v2/woocommerce/deny?' .$query_string,'POST','');
 	    $response_body = json_decode($response['body'],true);
@@ -994,6 +998,10 @@ class ZohoCampaign_Admin {
 
 	public static function zcwc_optin_save()
 	{
+		if ( ! current_user_can( 'manage_options' ) ) {
+			die();
+		}
+		check_ajax_referer( 'mh-ajax-nonce', 'security' );
 		if(isset($_POST['msg']) && isset($_POST['check']))
 		{
 			$zcwc_optin_setting = array('check' => sanitize_text_field($_POST['check']), 'label' => sanitize_text_field($_POST['msg']), 'hook' => sanitize_text_field($_POST['hook']));

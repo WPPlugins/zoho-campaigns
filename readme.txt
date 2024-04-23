@@ -3,7 +3,7 @@ Contributors:Zoho Campaigns
 Tags: Email marketing, Marketing automation, Signup forms, Abandoned cart, WooCommerce
 Requires at least: 5.0
 Tested up to: 6.4.3
-Stable tag:2.0.7
+Stable tag:2.0.8
 License: BSD
 License URI: http://www.gnu.org/licenses/gpl-2.0.html
 
@@ -78,6 +78,9 @@ In case, you are not sure on how to proceed with the Zoho Campaigns plugin, feel
 
 
 == Changelog ==
+= 2.0.8 =
+* Woocommerce HPOS Compatibility
+* Security fix
 = 2.0.7 =
 * CA DC Support
 * Security fix

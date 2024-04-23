@@ -5,7 +5,7 @@
  * Uninstalling Zoho Campaigns deletes user data, settings, tables, and options.
  *
  * @package Zoho Campaigns\Uninstaller
- * @version 2.0.7
+ * @version 2.0.8
  */
 
 defined( 'WP_UNINSTALL_PLUGIN' ) || exit;
