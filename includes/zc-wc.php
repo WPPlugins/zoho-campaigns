@@ -1,6 +1,6 @@
 <?php
 if ( ! defined( 'ABSPATH' ) ) exit; // Exit if accessed directly
-echo '<input type="hidden" name="mh-ajax-nonce" id="mh-ajax-nonce" value="' . wp_create_nonce( 'mh-ajax-nonce' ) . '" />';
+echo '<input type="hidden" name="mh-ajax-nonce" id="mh-ajax-nonce" value="' . esc_html(wp_create_nonce( 'mh-ajax-nonce' )) . '" />';
 $ActiveClassess = array();
 $end = 0;
 if(get_option("zcwc_integration") != null)
@@ -27,7 +27,7 @@ switch ($end) {
       if(get_option("zcwc_error_msg"))
       { ?>
           <div class="zhmalertmsg redband" onclick="closeBand()">
-          <p><?php echo get_option("zcwc_error_msg");?></p>
+          <p><?php echo esc_html(get_option("zcwc_error_msg"));?></p>
           <button><img src="<?php echo esc_url( plugins_url('../assets/images/close.svg', __FILE__ ) ); ?>"></button>
          </div>
     <?php }
@@ -60,15 +60,15 @@ switch ($end) {
      <div class=" p20 ">
         <div class="zcbigwizrdcont">
               <div class="zcbigwizrd">
-                  <div class="zcbwpoint <?php echo $ActiveClassess[0] ?> ">
+                  <div class="zcbwpoint <?php echo esc_html($ActiveClassess[0]) ?> ">
                       <div class="zcbwstage"><span>Connect</span></div>
                   </div>
-                  <div class="zcbwline <?php echo $ActiveClassess[1] ?>"> </div>
-                  <div class="zcbwpoint <?php echo $ActiveClassess[2] ?>">
+                  <div class="zcbwline <?php echo esc_html($ActiveClassess[1]) ?>"> </div>
+                  <div class="zcbwpoint <?php echo esc_html($ActiveClassess[2]) ?>">
                       <div class="zcbwstage"><span>Select List</span></div>
                   </div>
-                  <div class="zcbwline <?php echo $ActiveClassess[3] ?>"></div>
-                  <div class="zcbwpoint <?php echo $ActiveClassess[4] ?>">
+                  <div class="zcbwline <?php echo esc_html($ActiveClassess[3]) ?>"></div>
+                  <div class="zcbwpoint <?php echo esc_html($ActiveClassess[4]) ?>">
                       <div class="zcbwstage"><span>Sync Completed</span></div>
                   </div>
               </div>
@@ -100,7 +100,7 @@ switch ($end) {
                                                         <li><?php echo "No lists found";?> </li>
                                                     <?php  } else {
                                                       foreach($zcwc_lists as $key => $value){ ?>
-                                                        <li value="<?php echo $value; ?>" onclick="zcwc_setvalue('<?php echo $value;?>','<?php echo $key; ?>');" > <?php echo $key; ?> </li>
+                                                        <li value="<?php echo esc_html($value); ?>" onclick="zcwc_setvalue('<?php echo esc_html($value);?>','<?php echo esc_html($key); ?>');" > <?php echo esc_html($key); ?> </li>
                                                    <?php   } }?>
                                       </ul>
                                   </div>
@@ -180,7 +180,7 @@ switch ($end) {
         <div class="vm"><?php $zc_cur_list = ZohoCampaign_Admin::zcwc_get_parsed_val('zcwc_store_stats','listDigest');
         $zcwc_lists = ZohoCampaign_Admin::zcwc_get_parsed_val('zcwc_intergration_details','listDetails');foreach($zcwc_lists as $key => $value){
           if($value == $zc_cur_list)
-            echo $key;
+            echo esc_html($key);
         }?></div>
         </div>
 
@@ -190,7 +190,7 @@ switch ($end) {
         </div> -->
         <div>
         <div class="vm  p10 fntwht400">Last Sync Time:</div>
-        <div class="vm"><?php if(ZohoCampaign_Admin::zcwc_get_parsed_val('zcwc_store_stats','last_sync_time'))echo get_date_from_gmt( date( 'Y-m-d H:i:s', substr(ZohoCampaign_Admin::zcwc_get_parsed_val('zcwc_store_stats','last_sync_time'), 0 , -3)), get_option('date_format')); else echo "<font color='green'>Syncing in progress</font>" ?>
+        <div class="vm"><?php if(ZohoCampaign_Admin::zcwc_get_parsed_val('zcwc_store_stats','last_sync_time'))echo esc_html(get_date_from_gmt(gmdate( 'Y-m-d H:i:s', substr(ZohoCampaign_Admin::zcwc_get_parsed_val('zcwc_store_stats','last_sync_time'), 0 , -3)), get_option('date_format'))); else echo "<font color='green'>Syncing in progress</font>" ?>
          <i class="zcicon-refresh zcwc-refresh-sync" style="display: inline;font-size: 18px;position: relative;top: 3px;color: #009ad6;"></i>
         <!-- <a class="linktxt ml30">Resync</a> --></div>
         </div>
@@ -207,14 +207,14 @@ switch ($end) {
         <div class="w20 vt">
         <div class="zcbox mr10 vt">
         <div style="height: 150px;" class="p30 f30    bgwhite"><div class="  tc ">
-        <div class=" f16 fntwht400 mt20">Orders</div><div class="f26   tc mt10 fntwht400"><?php echo ZohoCampaign_Admin::zcwc_get_parsed_val('zcwc_store_stats','order_count'); ?></div>
+        <div class=" f16 fntwht400 mt20">Orders</div><div class="f26   tc mt10 fntwht400"><?php echo esc_html(ZohoCampaign_Admin::zcwc_get_parsed_val('zcwc_store_stats','order_count')); ?></div>
         </div></div>
         <div class="clr"></div>
         </div>
         </div><div class="w20 vt tc">
         <div class="zcbox mr10 ml10 " style="">
         <div style="height: 150px;" class="p30 f30 bgwhite"><div class=" f16 fntwht400 mt20">Products</div><div class="  tc mt10">
-        <div class="f28   tc fntwht400"><?php echo ZohoCampaign_Admin::zcwc_get_parsed_val('zcwc_store_stats','product_count'); ?></div>
+        <div class="f28   tc fntwht400"><?php echo esc_html(ZohoCampaign_Admin::zcwc_get_parsed_val('zcwc_store_stats','product_count')); ?></div>
         </div></div>
         <div class="clr"></div>
         </div>
@@ -222,11 +222,11 @@ switch ($end) {
         <div class="zcbox  ml10">
         <div style="height: 150px;" class="p30 f30    bgwhite"><div class="  tc ">
         <div class=" f16 fntwht400 ">Customers</div><div class=" w50 fl">
-        <div class="f28   tc mt10 fntwht400"><?php echo ZohoCampaign_Admin::zcwc_get_parsed_val('zcwc_store_stats','non_marketing_customers'); ?></div>
+        <div class="f28   tc mt10 fntwht400"><?php echo esc_html(ZohoCampaign_Admin::zcwc_get_parsed_val('zcwc_store_stats','non_marketing_customers')); ?></div>
         <div class="f14 mt10">Marketing Not Allowed</div>
         </div><div class=" w50 fl">
         <div class="f28 tc mt10 fntwht400">
-        <?php echo ZohoCampaign_Admin::zcwc_get_parsed_val('zcwc_store_stats','marketing_customers'); ?></div>
+        <?php echo esc_html(ZohoCampaign_Admin::zcwc_get_parsed_val('zcwc_store_stats','marketing_customers')); ?></div>
         <div class="f14 mt10">Marketing  Allowed</div>
         </div>
         </div>
@@ -248,7 +248,7 @@ switch ($end) {
                 <p>Add the text that corresponds to the checkbox that customers can click to opt in to your newsletters.</p>
             </div>
             <div class="zcoptsetval">
-                <textarea class="zcwc_optin_msg" placeholder="Subscribe to our newsletter"><?php echo ZohoCampaign::zcwc_get_parsed_val('zcwc_optin_setting', 'label'); ?></textarea>
+                <textarea class="zcwc_optin_msg" placeholder="Subscribe to our newsletter"><?php echo esc_html(ZohoCampaign::zcwc_get_parsed_val('zcwc_optin_setting', 'label')); ?></textarea>
             </div>
         </div>
 
@@ -274,7 +274,7 @@ switch ($end) {
                 <p>Choose the location of the opt-in checkbox at checkout, input one of the available<a href="https://woocommerce.github.io/code-reference/hooks/hooks.html" target="_blank"> WooCommerce form actions</a>.</p>
             </div>
              <div class="zcoptsetval">
-                <input class="zcwc_optin_hook" type="text" value="<?php echo ZohoCampaign::zcwc_get_parsed_val('zcwc_optin_setting', 'hook'); ?>">
+                <input class="zcwc_optin_hook" type="text" value="<?php echo esc_html(ZohoCampaign::zcwc_get_parsed_val('zcwc_optin_setting', 'hook')); ?>">
             </div>
         </div>
       </div>

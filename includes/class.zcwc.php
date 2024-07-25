@@ -101,8 +101,7 @@ class ZohoCampaign {
 	{
 		global $wpdb, $table_prefix;
 	    $tblname = $table_prefix . 'zcwc_forms';
-		$sql = "SELECT * FROM $tblname WHERE id = $id and status = 2";
-		$zmh_form = $wpdb->get_row($sql,ARRAY_A);
+		$zmh_form = $wpdb->get_row($wpdb->prepare( "SELECT * FROM {$tblname} WHERE id = %d AND status = %d",array($id, 2)),ARRAY_A);
 		if($zmh_form){
 			$response = wp_remote_get($zmh_form['url']);
 			if ( is_wp_error( $response ) || wp_remote_retrieve_response_code( $response ) != 200 || isset($response_body['error']) )
@@ -170,7 +169,7 @@ class ZohoCampaign {
 			$url= ZC4WP__CAMPAIGN_URL. $zcwc_domname . '/ua/ecommercecallback.zc?' . $query_string;
 			$response = wp_remote_request( $url, array(
 		    'method'      => 'POST',
-		    'body'        => json_encode($a,true),
+		    'body'        => wp_json_encode($a,true),
 		    'headers'     => $headarray,
 		    'data_format' => 'body',
 		    ) );

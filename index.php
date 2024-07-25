@@ -2,12 +2,14 @@
 /*
    Plugin Name:Zoho Campaigns
    Plugin URI:https://help.zoho.com/portal/kb/articles/zoho-campaigns-plugin-for-wordpress-version-2
-   Version:2.0.8
+   Version:2.1.0
    Author:Zoho Campaigns
    Author URI:https://www.zoho.com/campaigns/
    Description:With the Zoho Campaigns plugin, convert your website visitors into leads by embedding signup forms on your Wordpress pages, sync your WooCommerce store's details, and conveniently set up targeted e-commerce campaigns using workflows.
    WC requires at least: 3.7.1
    WC tested up to: 8.7.0
+   License: GPLv2 or later
+   License URI: https://www.gnu.org/licenses/gpl-2.0.html
 */
 /*
     Copyright (c) 2019, ZOHO CORPORATION
@@ -25,7 +27,7 @@
 // Prevent direct accesss
 defined( 'ABSPATH' ) or exit;
 
-define( 'ZC4WP_VERSION', '2.0.8' );
+define( 'ZC4WP_VERSION', '2.1.0' );
 define( 'ZC4WP__MINIMUM_WP_VERSION', '5.0' );
 define( 'ZC4WP__PLUGIN_DIR', plugin_dir_path( __FILE__ ) );
 define( 'ZC4WP__ACCOUNTS_URL', 'https://accounts.zoho.' );

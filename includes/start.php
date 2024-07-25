@@ -1,6 +1,6 @@
 <?php
 if ( ! defined( 'ABSPATH' ) ) exit; // Exit if accessed directly
-echo '<input type="hidden" name="mh-ajax-nonce" id="mh-ajax-nonce" value="' . wp_create_nonce( 'mh-ajax-nonce' ) . '" />';
+echo '<input type="hidden" name="mh-ajax-nonce" id="mh-ajax-nonce" value="' . esc_html(wp_create_nonce( 'mh-ajax-nonce' )) . '" />';
 ?>
 <div class="zmhpopupgen" id="mh_disconnect_popup" style="display: none;">
     <div class="">
@@ -17,9 +17,9 @@ echo '<input type="hidden" name="mh-ajax-nonce" id="mh-ajax-nonce" value="' . wp
 	<div class="zmhaccoutname">
 	    <div class="zmhaccoutright">
 		    <div class="zmhaccname">
-			    <span class="email"><?php echo esc_attr(get_option("zcwc_user_email")); ?></span> 
+			    <span class="email"><?php echo esc_attr(get_option("zcwc_user_email")); ?></span>
 			    <?php $time = intval(get_option('zcwc_connect_time'));?>
-			    <span class="timedate"> Connected On <?php echo get_date_from_gmt(date('Y-m-d H:i:s' , $time), get_option('date_format') .' '. get_option('time_format') ); ?></span>
+			    <span class="timedate"> Connected On <?php echo esc_html(get_date_from_gmt(gmdate('Y-m-d H:i:s' , $time), get_option('date_format') .' '. get_option('time_format'))); ?></span>
 		    </div>
 	    	<input type="submit" id="mh-disconnect" value="Disconnect Account">
 	    </div>
@@ -57,4 +57,3 @@ echo '<input type="hidden" name="mh-ajax-nonce" id="mh-ajax-nonce" value="' . wp
             </div>
         </div>
 </div>
-

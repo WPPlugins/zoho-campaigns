@@ -5,7 +5,7 @@
  * Uninstalling Zoho Campaigns deletes user data, settings, tables, and options.
  *
  * @package Zoho Campaigns\Uninstaller
- * @version 2.0.8
+ * @version 2.1.0
  */
 
 defined( 'WP_UNINSTALL_PLUGIN' ) || exit;
@@ -53,8 +53,7 @@ if (!empty($users)) {
 // Remove tables
 global $wpdb;
 $table_name = $wpdb->prefix . 'zcwc_forms';
-$sql = "DROP TABLE IF EXISTS $table_name";
-$wpdb->query($sql);
+$wpdb->query($wpdb->prepare("DROP TABLE IF EXISTS {$table_name}"));
 // Remove options
 delete_option('zcwc_script');
 delete_option('zcwc_script_setting');
@@ -64,6 +63,4 @@ delete_option('zcwc_rated');
 delete_option('zcwc_domname');
 delete_option('zcwc_user');
 delete_option('zcwc_token_details');
-
-
 ?>
