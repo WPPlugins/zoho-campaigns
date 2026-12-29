@@ -1,6 +1,64 @@
 <?php
 if ( ! defined( 'ABSPATH' ) ) exit; // Exit if accessed directly
 
+// wp_salt() equals SECURE_AUTH_KEY . SECURE_AUTH_SALT when both are defined, and falls back to
+// DB-stored salts otherwise. Rotating the WordPress salts makes stored values unreadable.
+if ( ! function_exists( 'zcwc_crypto_key' ) ) {
+	function zcwc_crypto_key() {
+		return hash( 'sha256', wp_salt( 'secure_auth' ), true );
+	}
+}
+
+if ( ! function_exists( 'zcwc_encrypt_value' ) ) {
+	function zcwc_encrypt_value( $plain_text ) {
+		if ( empty( $plain_text ) || ! function_exists( 'openssl_encrypt' ) ) {
+			return '';
+		}
+		$iv         = random_bytes( 12 );
+		$tag        = '';
+		$ciphertext = openssl_encrypt( $plain_text, 'aes-256-gcm', zcwc_crypto_key(), OPENSSL_RAW_DATA, $iv, $tag );
+		if ( $ciphertext === false ) {
+			return '';
+		}
+		return base64_encode( $iv . $tag . $ciphertext );
+	}
+}
+
+if ( ! function_exists( 'zcwc_decrypt_value' ) ) {
+	function zcwc_decrypt_value( $encoded_text ) {
+		if ( empty( $encoded_text ) || ! is_string( $encoded_text ) || ! function_exists( 'openssl_decrypt' ) ) {
+			return '';
+		}
+		$data = base64_decode( $encoded_text, true );
+		if ( $data === false || strlen( $data ) <= 28 ) {
+			return '';
+		}
+		$plain_text = openssl_decrypt( substr( $data, 28 ), 'aes-256-gcm', zcwc_crypto_key(), OPENSSL_RAW_DATA, substr( $data, 0, 12 ), substr( $data, 12, 16 ) );
+		return ( $plain_text === false ) ? '' : $plain_text;
+	}
+}
+
+// Returns $value from a serialized option; zcwc_token_details may be stored encrypted.
+if ( ! function_exists( 'zcwc_read_option_value' ) ) {
+	function zcwc_read_option_value( $key, $value ) {
+		$raw = get_option( $key );
+		if ( empty( $raw ) ) {
+			return false;
+		}
+		if ( $key === 'zcwc_token_details' && is_string( $raw ) ) {
+			$decrypted = zcwc_decrypt_value( $raw );
+			if ( ! empty( $decrypted ) ) {
+				$raw = $decrypted;
+			}
+		}
+		$mh_Object = is_string( $raw ) ? @unserialize( $raw, array( 'allowed_classes' => false ) ) : $raw;
+		if ( is_array( $mh_Object ) && isset( $mh_Object[ $value ] ) ) {
+			return $mh_Object[ $value ];
+		}
+		return false;
+	}
+}
+
 class ZohoCampaign {
 
 	private static $initiated = false;
@@ -88,9 +146,20 @@ class ZohoCampaign {
 		{
 			$zcwc_domname = get_option('zcwc_domname');
 		}
-	    $headarray = array('Authorization' => 'Zoho-oauthtoken '. self::zcwc_get_parsed_val('zcwc_token_details','access_token') );
+		if ( class_exists( 'ZohoCampaign_Admin' ) && ! in_array( $zcwc_domname, ZohoCampaign_Admin::zcwc_get_allowed_domains(), true ) ) {
+			$zcwc_domname = 'com';
+		}
+		$access_token = self::zcwc_get_parsed_val( 'zcwc_token_details', 'access_token' );
+		if ( class_exists( 'ZohoCampaign_Admin' ) ) {
+			$fresh_token = ZohoCampaign_Admin::zcwc_get_access_token();
+			if ( ! empty( $fresh_token ) ) {
+				$access_token = $fresh_token;
+			}
+		}
+	    $headarray = array('Authorization' => 'Zoho-oauthtoken '. $access_token );
     	$query_string = http_build_query(['integrationIdDigest' => self::zcwc_get_parsed_val('zcwc_intergration_details','integration_digest')]);
-		$url= ZC4WP__CAMPAIGN_URL. $zcwc_domname . '/api/v2/woocommerce/deny?' . $query_string;
+		$campaign_url = ( 'ca' === $zcwc_domname ) ? ZC4WP__CAMPAIGN_URL_CA : ZC4WP__CAMPAIGN_URL;
+		$url= $campaign_url . $zcwc_domname . '/api/v2/woocommerce/deny?' . $query_string;
 		$response = wp_remote_request( $url, array(
 	    'method'      => 'POST',
 	    'headers'     => $headarray,
@@ -183,12 +252,7 @@ class ZohoCampaign {
 	}
 
 	public static function zcwc_get_parsed_val($key,$value) {
-		 $mh_Object = unserialize(get_option($key));
-		 if(isset($mh_Object[$value]))
-		 {
-		 	return $mh_Object[$value];
-		 }
-		 else return false;
+		return zcwc_read_option_value( $key, $value );
 	}
 	public static function zcwc_custom_checkout_field($checkout) {
 			$checked = self::zcwc_get_parsed_val('zcwc_optin_setting', 'check');
@@ -209,7 +273,7 @@ class ZohoCampaign {
 		        	echo '<div id="zc-optin-field">';
 					woocommerce_form_field( 'zc_optin_checkbox', array(
 					'type'  => 'checkbox',
-					'label' => $label,
+					'label' => esc_html($label),
 			        ), $default_checked);
 			   		 echo '</div>';
  			}
@@ -219,7 +283,7 @@ class ZohoCampaign {
  				echo '<div id="zc-optin-field">';
 					woocommerce_form_field( 'zc_optin_checkbox', array(
 					'type'  => 'checkbox',
-					'label' => $label,
+					'label' => esc_html($label),
 			        ), $default_checked);
 			   		 echo '</div>';
  			}
@@ -238,7 +302,7 @@ class ZohoCampaign {
 	        	echo '<div id="zc-optin-field">';
 				woocommerce_form_field( 'zc_optin_checkbox', array(
 				'type'  => 'checkbox',
-				'label' => $label,
+				'label' => esc_html($label),
 		        ), $default_checked);
 		   		 echo '</div>';
 	        }

@@ -100,7 +100,7 @@ switch ($end) {
                                                         <li><?php echo "No lists found";?> </li>
                                                     <?php  } else {
                                                       foreach($zcwc_lists as $key => $value){ ?>
-                                                        <li value="<?php echo esc_html($value); ?>" onclick="zcwc_setvalue('<?php echo esc_html($value);?>','<?php echo esc_html($key); ?>');" > <?php echo esc_html($key); ?> </li>
+                                                        <li class="zmh-list-choice" value="<?php echo esc_attr($value); ?>" data-list-id="<?php echo esc_attr($value); ?>" data-list-name="<?php echo esc_attr($key); ?>"><?php echo esc_html($key); ?></li>
                                                    <?php   } }?>
                                       </ul>
                                   </div>
@@ -159,16 +159,19 @@ switch ($end) {
         <div class="mt30">
         <div class=" ltr  w80 c  bgwhite " style="">
         <div class="f16 fntwht400">Store Details</div><div class="mt10 bgwhite bdr p10 rel">
-        <div class=" abs" style="right: 20px;top: 20px;"><a href=" <?php $zcwc_domname = 'com';
+        <div class=" abs" style="right: 20px;top: 20px;"><a href="<?php $zcwc_domname = 'com';
           if(get_option('zcwc_domname'))
           {
             $zcwc_domname = get_option('zcwc_domname');
+          }
+          if ( ! in_array( $zcwc_domname, ZohoCampaign_Admin::zcwc_get_allowed_domains(), true ) ) {
+            $zcwc_domname = 'com';
           }
           $campaign_url = ZC4WP__CAMPAIGN_URL;
           if($zcwc_domname=='ca')	{
           		$campaign_url = ZC4WP__CAMPAIGN_URL_CA;
           }
-          print_r($campaign_url. $zcwc_domname); ?>" target="_blank"
+          echo esc_url( $campaign_url . $zcwc_domname ); ?>" target="_blank" rel="noopener noreferrer"
           class="zmhbtn zmhpri">Open Zoho Campaigns</a></div><div class="tbl w100
         ">
         <div>
@@ -278,7 +281,7 @@ switch ($end) {
                 <p>Choose the location of the opt-in checkbox at checkout, input one of the available<a href="https://woocommerce.github.io/code-reference/hooks/hooks.html" target="_blank"> WooCommerce form actions</a>.</p>
             </div>
              <div class="zcoptsetval">
-                <input class="zcwc_optin_hook" type="text" value="<?php echo esc_html(ZohoCampaign::zcwc_get_parsed_val('zcwc_optin_setting', 'hook')); ?>">
+                <input class="zcwc_optin_hook" type="text" value="<?php echo esc_attr(ZohoCampaign::zcwc_get_parsed_val('zcwc_optin_setting', 'hook')); ?>">
             </div>
         </div>
       </div>

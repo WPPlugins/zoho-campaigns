@@ -3,7 +3,8 @@ Contributors:Zoho Campaigns
 Tags: Email marketing, Marketing automation, Signup forms, Abandoned cart, WooCommerce
 Requires at least: 5.0
 Tested up to: 6.9
-Stable tag:2.1.8
+Requires PHP: 7.1
+Stable tag:2.1.9
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -63,6 +64,14 @@ Connect your Zoho Campaigns account after installing the plugin.
 Once connected, click Proceed in WooCommerce section.
 Associate a mailing list in Zoho Campaigns with your WooCommerce store.
 
+= Why do I need a Client ID and Client Secret to connect? =
+
+New connections use your own OAuth app. In the Zoho API Console, create a Server-based Application, add the Authorized Redirect URI shown on the plugin's connect page, and enter the generated Client ID and Client Secret in the plugin. Accounts connected before version 2.1.9 keep working without any change.
+
+= Why does the plugin ask me to connect again? =
+
+Your OAuth credentials and tokens are stored encrypted using your site's WordPress security keys. If those keys are changed (for example by a security plugin), the stored values can no longer be read, so connect your account again.
+
 = Where do I go for help with any issues? =
 
 In case, you are not sure on how to proceed with the Zoho Campaigns plugin, feel free to contact support@zohocampaigns.com.
@@ -78,6 +87,10 @@ In case, you are not sure on how to proceed with the Zoho Campaigns plugin, feel
 
 
 == Changelog ==
+= 2.1.9 =
+* Connect using your own Zoho OAuth app (Client ID and Client Secret)
+* Security fixes and UI improvements
+* Requires PHP 7.1 or later
 = 2.1.8 =
 * Minor issue fix
 = 2.1.7 =
@@ -127,6 +140,9 @@ In case, you are not sure on how to proceed with the Zoho Campaigns plugin, feel
 
 
 == Upgrade Notice ==
+
+= 2.1.9 =
+Existing connections keep working. New connections need a Server-based Application created in the Zoho API Console. Requires PHP 7.1 or later.
 
 = 2.0 =
 Alert! We've made some major changes in the plugin with respect to signup forms and added WooCommerce integration, please check the change logs before updating the plugin.

@@ -93,7 +93,7 @@ if( !$allforms) { ?>
                             <span><?php if($singleform['status'] == 2) echo "Visible"; else if($singleform['status'] == 1) echo "Not used";  else if($singleform['status'] == 3) echo "Hidden"; ?></span>
                             <span>|</span>
                             <span>Created on <?php echo esc_html(get_date_from_gmt( gmdate( 'Y-m-d H:i:s', substr($singleform['created_time'], 0 , -3)), get_option('date_format'))); ?></span>
-                            <div class="zmhformtogche animOff" style ="display: <?php if($singleform['status'] == 2 || $singleform['status'] == 3) echo 'block;'; else echo 'none;';?>"><label class="zmhcodechecklab mhlab animOff <?php if($singleform['status'] == 2) echo "active"?>" mhid="<?php echo esc_html($singleform['id'])?>"></label></div>
+                            <div class="zmhformtogche animOff" style ="display: <?php if($singleform['status'] == 2 || $singleform['status'] == 3) echo 'block;'; else echo 'none;';?>"><label class="zmhcodechecklab mhlab animOff <?php if($singleform['status'] == 2) echo "active"?>" mhid="<?php echo esc_attr($singleform['id'])?>"></label></div>
                         </p>
                     </div>
                 </div>
@@ -107,8 +107,8 @@ if( !$allforms) { ?>
                         <?php if($singleform['status'] == 2 || $singleform['status'] == 3) {?>
                         <span>[zcwp id = <?php echo esc_html($singleform['id']) ?>]</span>
                     <?php } else { ?>
-                        <span class="mh_sc animOff" style= "background-color: transparent;color: #009ad5;cursor: pointer; text-decoration: underline;" mhid="<?php echo esc_html($singleform['id'])?>" >Click to generate</span>  <?php }?>
-                        <button data-balloon="Copy code" data-balloon-pos="up" style ="display: <?php if($singleform['status'] == 2 || $singleform['status'] == 3) echo 'block;'; else echo 'none;';?>"><img class="animOff mhclip" src="<?php echo esc_url( plugins_url('../assets/images/code-copy.svg', __FILE__ ) ); ?>" mhtext="[zcwp id = <?php echo esc_html($singleform['id']) ?>]"></button>
+                        <span class="mh_sc animOff" style= "background-color: transparent;color: #009ad5;cursor: pointer; text-decoration: underline;" mhid="<?php echo esc_attr($singleform['id'])?>" >Click to generate</span>  <?php }?>
+                        <button data-balloon="Copy code" data-balloon-pos="up" style ="display: <?php if($singleform['status'] == 2 || $singleform['status'] == 3) echo 'block;'; else echo 'none;';?>"><img class="animOff mhclip" src="<?php echo esc_url( plugins_url('../assets/images/code-copy.svg', __FILE__ ) ); ?>" mhtext="[zcwp id = <?php echo esc_attr($singleform['id']) ?>]"></button>
                         <span style="display:none;" id="zmh_code_msg">Copied</span>
                     </div>
                     <div class="zmhsigfomdetinr">
@@ -118,7 +118,7 @@ if( !$allforms) { ?>
                 </div>
             </div>
             <div class="zmhsiforlstrit zmhloading" <?php if($flag == 0) echo ' style="display: block;"';?>>
-                <iframe id="formview" style="width: 100%; <?php if(strpos($singleform['form_type'], 'Horizontal') != false) echo 'margin-top: 5%;'; else echo 'max-height: 250px; min-height: 250px;';?>" <?php if($flag == 0) {echo "src =" .esc_url($singleform['url']) .'&m=p'; echo ' loaded = true'; } else echo 'loaded = false'?> srcval="<?php echo esc_url($singleform['url']) .'&m=p'; ?>"> </iframe>
+                <iframe id="formview" style="width: 100%; <?php if(strpos($singleform['form_type'], 'Horizontal') != false) echo 'margin-top: 5%;'; else echo 'max-height: 250px; min-height: 250px;';?>" <?php if($flag == 0) { echo 'src="' . esc_url($singleform['url'] . '&m=p') . '" loaded="true"'; } else { echo 'loaded="false"'; } ?> srcval="<?php echo esc_url($singleform['url'] . '&m=p'); ?>"> </iframe>
             </div>
         </div>
     <?php $flag = 1; } ?>

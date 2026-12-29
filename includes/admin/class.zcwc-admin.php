@@ -2,13 +2,15 @@
 ob_start();
 if ( ! defined( 'ABSPATH' ) ) exit; // Exit if accessed directly
 
+// Legacy shared OAuth credentials — retained temporarily (3-5 month grace period)
+// solely to refresh tokens for existing connected accounts (zcwc_auth_type !== 'user').
 define( 'ZC4WP__CLIENT_ID', '1000.FHN7CDW7YTSV62725E8VMO2AQ66TYH' );
 define( 'ZC4WP__CLIENT_SECRET_COM', '939da91118ca937829901b04971c4755363bb9a529' );
 define( 'ZC4WP__CLIENT_SECRET_EU', 'cee48631d42e36150129c7014838a12183db194b90' );
 define( 'ZC4WP__CLIENT_SECRET_IN', '25c30240dea1bdc0f8b5fecb272c01f8a43fe0e29b' );
 define( 'ZC4WP__CLIENT_SECRET_AU', '738ce3404a5e1f36078555f7a776b152fddc484f18' );
 define( 'ZC4WP__CLIENT_SECRET_JP', '9a46bf511b6c45bb629251afe00b4748d7b416514d' );
-define( 'ZC4WP__CLIENT_SECRET_CA', 'd6570ebc2d2a82c5453849f49279c9d2a04f02b078');
+define( 'ZC4WP__CLIENT_SECRET_CA', 'd6570ebc2d2a82c5453849f49279c9d2a04f02b078' );
 
 class ZohoCampaign_Admin {
 
@@ -16,6 +18,9 @@ class ZohoCampaign_Admin {
 	const NOT_USED = 1;
 	const VISIBLE = 2;
 	const INVISIBLE = 3;
+
+	const AUTH_TYPE_LEGACY = 'legacy';
+	const AUTH_TYPE_USER   = 'user';
 
 	private static $initiated = false;
 
@@ -109,14 +114,80 @@ class ZohoCampaign_Admin {
 		 }
 	}
 
+	public static function zcwc_get_allowed_domains() {
+		return array( 'com', 'eu', 'in', 'com.au', 'jp', 'ca' );
+	}
+
+	public static function zcwc_is_user_oauth() {
+		return get_option( 'zcwc_auth_type' ) === self::AUTH_TYPE_USER;
+	}
+
+	public static function zcwc_get_accounts_base_url( $domname ) {
+		return ( $domname === 'ca' ) ? ZC4WP__ACCOUNTS_URL_CA : ZC4WP__ACCOUNTS_URL;
+	}
+
+	public static function zcwc_get_redirect_uri() {
+		return admin_url( 'admin.php?page=zc-start' );
+	}
+
+	public static function zcwc_encrypt_credential( $plain_text ) {
+		return zcwc_encrypt_value( $plain_text );
+	}
+
+	public static function zcwc_decrypt_credential( $encoded_text ) {
+		return zcwc_decrypt_value( $encoded_text );
+	}
+
 	public static function zcwc_connect() {
 		if ( ! current_user_can( 'manage_options' ) ) {
-			die();
+			wp_send_json_error( array( 'message' => 'Unauthorized' ), 403 );
 		}
 		check_ajax_referer( 'mh-ajax-nonce', 'security' );
-	   	$response_body ='';
-		$auth_url = ZC4WP__ACCOUNTS_URL . "com/oauth/v2/auth?response_type=code&client_id=" . ZC4WP__CLIENT_ID . "&scope=AaaServer.profile.READ,ZohoCampaigns.contact.ALL&redirect_uri=https://campaigns.zoho.com/ua/wpredirect&prompt=consent&access_type=offline&state=" .get_admin_url('') ."admin.php?page=zc-start";
-		echo esc_url_raw($auth_url);
+
+		$domain        = isset( $_POST['domain'] ) ? sanitize_text_field( wp_unslash( $_POST['domain'] ) ) : 'com';
+		$client_id     = isset( $_POST['client_id'] ) ? sanitize_text_field( wp_unslash( $_POST['client_id'] ) ) : '';
+		$client_secret = isset( $_POST['client_secret'] ) ? sanitize_text_field( wp_unslash( $_POST['client_secret'] ) ) : '';
+
+		if ( ! in_array( $domain, self::zcwc_get_allowed_domains(), true ) ) {
+			wp_send_json_error( array( 'message' => 'Please select a valid Zoho domain.' ) );
+		}
+		if ( empty( $client_id ) || empty( $client_secret ) ) {
+			wp_send_json_error( array( 'message' => 'Client ID and Client Secret are required.' ) );
+		}
+
+		$encrypted_id     = self::zcwc_encrypt_credential( $client_id );
+		$encrypted_secret = self::zcwc_encrypt_credential( $client_secret );
+		if ( empty( $encrypted_id ) || empty( $encrypted_secret ) ) {
+			wp_send_json_error( array( 'message' => 'Unable to store OAuth credentials. Please try again.' ) );
+		}
+
+		// Keep the current connection unchanged until Zoho returns a successful token.
+		$state   = wp_generate_password( 32, false, false );
+		$user_id = get_current_user_id();
+		set_transient( 'zcwc_oauth_state_' . $user_id, $state, 10 * MINUTE_IN_SECONDS );
+		set_transient(
+			'zcwc_oauth_pending_' . $user_id,
+			array(
+				'domain'        => $domain,
+				'client_id'     => $encrypted_id,
+				'client_secret' => $encrypted_secret,
+			),
+			10 * MINUTE_IN_SECONDS
+		);
+
+		$account_url = self::zcwc_get_accounts_base_url( $domain );
+		$auth_params = array(
+			'response_type' => 'code',
+			'client_id'     => $client_id,
+			'scope'         => 'AaaServer.profile.READ,ZohoCampaigns.contact.ALL',
+			'redirect_uri'  => self::zcwc_get_redirect_uri(),
+			'prompt'        => 'consent',
+			'access_type'   => 'offline',
+			'state'         => $state,
+		);
+		$auth_url = $account_url . $domain . '/oauth/v2/auth?' . http_build_query( $auth_params, '', '&', PHP_QUERY_RFC3986 );
+
+		wp_send_json_success( array( 'auth_url' => esc_url_raw( $auth_url ) ) );
 	}
 
 	public static function zcwc_disconnect() {
@@ -185,9 +256,11 @@ class ZohoCampaign_Admin {
 			die();
 		}
 		check_ajax_referer( 'mh-ajax-nonce', 'security' );
-		if(isset($_POST['list_digest']))
+		$list_digest = isset( $_POST['list_digest'] ) ? sanitize_text_field( wp_unslash( $_POST['list_digest'] ) ) : '';
+		$is_subscribed = ( isset( $_POST['isSubscribed'] ) && 'true' === $_POST['isSubscribed'] ) ? 'true' : 'false';
+		if ( '' !== $list_digest )
 		{
-			$query_string = http_build_query(['integrationIdDigest' => self::zcwc_get_parsed_val('zcwc_intergration_details','integration_digest'), 'listIdDigest' => $_POST['list_digest'], 'isSubscribed' => $_POST['isSubscribed'], 'storeurl' => get_site_url()]);
+			$query_string = http_build_query(['integrationIdDigest' => self::zcwc_get_parsed_val('zcwc_intergration_details','integration_digest'), 'listIdDigest' => $list_digest, 'isSubscribed' => $is_subscribed, 'storeurl' => get_site_url()]);
 			$response = self::zcwc_http_request('/api/v2/woocommerce/authorize?' .$query_string,'POST','');
 			$response_body = json_decode($response['body'],true);
 			if($response_body['code'] == 200)
@@ -195,7 +268,7 @@ class ZohoCampaign_Admin {
 				update_option('zcwc_integration', 2);
 				//Add default Options
 				$zcwc_optin_setting = array('check' => 'unchecked', 'label' => 'Subscribe to our newsletter', 'hook' => 'woocommerce_after_checkout_billing_form');
-				if(isset($_POST['isSubscribed']) && $_POST['isSubscribed'] == 'true')
+				if ( 'true' === $is_subscribed )
 				{
 					$wp_user_query = new WP_User_Query(array('role' => 'Customer'));
 					$users = $wp_user_query->get_results();
@@ -270,7 +343,10 @@ class ZohoCampaign_Admin {
 		if (!current_user_can('manage_options')) {
 			die();
 		}
-		check_ajax_referer('mh-ajax-nonce', 'security');
+		// Page-load and OAuth cleanup call this outside admin-ajax, where no AJAX nonce is posted.
+		if ( wp_doing_ajax() ) {
+			check_ajax_referer('mh-ajax-nonce', 'security');
+		}
 		try {
 			$query_string = http_build_query(['integrationIdDigest' => self::zcwc_get_parsed_val('zcwc_intergration_details', 'integration_digest')]);
 			$response = self::zcwc_http_request('/api/v2/woocommerce/deny?' . $query_string, 'POST', '');
@@ -351,7 +427,7 @@ class ZohoCampaign_Admin {
 		if($zcwc_domname=='ca')	{
 				$campaign_url = ZC4WP__CAMPAIGN_URL_CA;
 		}
-		$headarray = array('Authorization' => 'Zoho-oauthtoken '. self::zcwc_get_parsed_val('zcwc_token_details','access_token') );
+		$headarray = array('Authorization' => 'Zoho-oauthtoken '. self::zcwc_get_access_token() );
 		// Add x-workspace header only for the validate endpoint, hardcoded to '-1'
 		if( strpos( $endpoint, '/api/v2/woocommerce/validate' ) !== false || strpos( $endpoint, '/api/v2/forms' ) !== false ) {
 			$headarray['x-workspace'] = '-1';
@@ -611,39 +687,13 @@ class ZohoCampaign_Admin {
 			$data = file_get_contents("php://input");;
 			update_option("zcwc_wc_token",$data);
 		}
-		else if (self::zcwc_get_access_token() )
-			self::zcwc_view( 'start' );
-		else if(isset($_GET['code']))
+		else if ( isset( $_GET['code'] ) || isset( $_GET['error'] ) )
 			self::zcwc_display_configuration_page();
+		else if ( self::zcwc_get_access_token() )
+			self::zcwc_view( 'start' );
 		else
 			self::zcwc_view( 'conf' );
 		delete_option('zcwc_error_msg');
-	}
-
-	public static function zcwc_pre_configuration_page() {
-		$zcwc_domname = 'com';
-		if(get_option('zcwc_domname'))
-		{
-			$zcwc_domname = get_option('zcwc_domname');
-		}
-		$auth_params = array(
-					'client_id' => ZC4WP__CLIENT_ID,
-					'response_type' => 'code',
-					'scope' => 'ZohoCampaigns.forms.READ,ZohoCampaigns.userinfo.READ',
-					'redirect_uri'    => 'https://campaigns.zoho.com/ua/wpredirect',
-					'prompt'          => 'consent',
-					'access_type'     => 'offline',
-					'state'          => esc_url(get_admin_url() .'admin.php?page=zc-start'),
-				);
-		$auth_url = esc_url(ZC4WP__ACCOUNTS_URL. $zcwc_domname . '/oauth/v2/auth');
-		$response = wp_remote_post( $auth_url, array(
-	    'method'      => 'POST',
-	    'timeout'     => 45,
-	    'redirection' => 5,
-	    'httpversion' => '1.0',
-	    'blocking'    => true,
-	    'body'        => $auth_params
-	    ) );
 	}
 
 	public static function zcwc_is_campaign_user()
@@ -653,73 +703,108 @@ class ZohoCampaign_Admin {
 		return $response_body;
 	}
 
+	private static function zcwc_oauth_finish_with_error( $message ) {
+		$user_id = get_current_user_id();
+		delete_transient( 'zcwc_oauth_pending_' . $user_id );
+		delete_transient( 'zcwc_oauth_state_' . $user_id );
+		update_option( 'zcwc_error_msg', $message );
+		wp_safe_redirect( self::zcwc_get_redirect_uri() );
+		exit;
+	}
+
 	public static function zcwc_display_configuration_page() {
 		if ( ! current_user_can( 'manage_options' ) ) {
 			die();
 		}
-		$zcwc_domname = 'com';
-		if(isset($_GET['location']))
-		{
-			$loc = $_GET['location'];
-			if($loc == 'in' || $loc == 'eu' || $loc == 'jp')
-				$zcwc_domname = $loc;
-			else if($loc == 'au')
-				$zcwc_domname = 'com.au';
-			else if($loc=='ca')
-					$zcwc_domname = 'ca';
+
+		$user_id        = get_current_user_id();
+		$state_key      = 'zcwc_oauth_state_' . $user_id;
+		$pending_key    = 'zcwc_oauth_pending_' . $user_id;
+		$expected_state = get_transient( $state_key );
+		$received_state = isset( $_GET['state'] ) ? sanitize_text_field( wp_unslash( $_GET['state'] ) ) : '';
+		delete_transient( $state_key );
+
+		if ( empty( $expected_state ) || empty( $received_state ) || ! hash_equals( (string) $expected_state, (string) $received_state ) ) {
+			self::zcwc_oauth_finish_with_error( 'Invalid or expired authorization state. Please try connecting again.' );
 		}
-		update_option("zcwc_domname",$zcwc_domname);
-		$req_time = time();
+
+		if ( isset( $_GET['error'] ) ) {
+			$error = sanitize_text_field( wp_unslash( $_GET['error'] ) );
+			self::zcwc_oauth_finish_with_error( 'Authorization failed: ' . $error );
+		}
+
+		$pending = get_transient( $pending_key );
+		delete_transient( $pending_key );
+		if ( ! is_array( $pending ) || empty( $pending['domain'] ) || empty( $pending['client_id'] ) || empty( $pending['client_secret'] ) ) {
+			self::zcwc_oauth_finish_with_error( 'OAuth configuration not found. Please enter your Client ID and Client Secret and try again.' );
+		}
+
+		$zcwc_domname = $pending['domain'];
+		if ( ! in_array( $zcwc_domname, self::zcwc_get_allowed_domains(), true ) ) {
+			self::zcwc_oauth_finish_with_error( 'Please select a valid Zoho domain.' );
+		}
+
+		$client_id     = self::zcwc_decrypt_credential( $pending['client_id'] );
+		$client_secret = self::zcwc_decrypt_credential( $pending['client_secret'] );
+		$auth_code     = isset( $_GET['code'] ) ? sanitize_text_field( wp_unslash( $_GET['code'] ) ) : '';
+
+		if ( empty( $client_id ) || empty( $client_secret ) || empty( $auth_code ) ) {
+			self::zcwc_oauth_finish_with_error( 'Missing OAuth credentials or authorization code. Please try again.' );
+		}
+
+		$req_time    = time();
 		$auth_params = array(
-					'client_id' => ZC4WP__CLIENT_ID,
-					'grant_type'     => 'authorization_code',
-					'client_secret'     => self::zcwc_return_constant_val('CLIENT_SECRET', $zcwc_domname),
-					'code'          => $_GET['code'],
-					'redirect_uri'    => esc_url('https://campaigns.zoho.com/ua/wpredirect'),
-				);
-		$account_url = ZC4WP__ACCOUNTS_URL;
-		if($zcwc_domname=='ca')	{
-				$account_url = ZC4WP__ACCOUNTS_URL_CA;
+			'client_id'     => $client_id,
+			'grant_type'    => 'authorization_code',
+			'client_secret' => $client_secret,
+			'code'          => $auth_code,
+			'redirect_uri'  => self::zcwc_get_redirect_uri(),
+		);
+		$account_url = self::zcwc_get_accounts_base_url( $zcwc_domname );
+		$auth_url    = esc_url_raw( $account_url . $zcwc_domname . '/oauth/v2/token' );
+		$response    = wp_remote_post( $auth_url, array(
+			'method'      => 'POST',
+			'timeout'     => 45,
+			'redirection' => 5,
+			'httpversion' => '1.0',
+			'blocking'    => true,
+			'body'        => $auth_params,
+		) );
+
+		if ( is_wp_error( $response ) ) {
+			self::zcwc_oauth_finish_with_error( 'Unable to connect to Zoho Accounts. Please try again.' );
 		}
-		$auth_url = esc_url($account_url. $zcwc_domname. '/oauth/v2/token');
-		$response = wp_remote_post( $auth_url, array(
-	    'method'      => 'POST',
-	    'timeout'     => 45,
-	    'redirection' => 5,
-	    'httpversion' => '1.0',
-	    'blocking'    => true,
-	    'body'        => $auth_params
-	    ) );
-	    $response_body = json_decode($response['body'],true);
-		if( wp_remote_retrieve_response_code( $response ) != 200 ) {
-			echo esc_html("Sorry, something went wrong. HTTP Error Code: - " . wp_remote_retrieve_response_code( $response )) ;
+
+		$response_body = json_decode( wp_remote_retrieve_body( $response ), true );
+		if ( wp_remote_retrieve_response_code( $response ) != 200 ) {
+			self::zcwc_oauth_finish_with_error( 'Sorry, something went wrong. HTTP Error Code: - ' . wp_remote_retrieve_response_code( $response ) );
 		}
-		else if(isset($response_body['error']))
-		{
-			echo esc_html($response_body['error']);
+		if ( isset( $response_body['error'] ) ) {
+			self::zcwc_oauth_finish_with_error( sanitize_text_field( $response_body['error'] ) );
 		}
-		else {
-		    $response_body['req_time'] = $req_time;
-		    update_option('zcwc_token_details', serialize($response_body),false);
-		    update_option('zcwc_connect_time',$req_time,false);
-		    //Validate if user exists in Zoho Campaigns
-		    $zcwc_user = self::zcwc_is_campaign_user();
-		    if(isset($zcwc_user['isUserPresent']) && $zcwc_user['isUserPresent'])
-		    {
-		    	update_option('zcwc_user',$zcwc_user);
-		    	delete_option('zcwc_error_msg');
-		    	self::zcwc_updateUserDetails();
-		    }
-		    else
-		    {
-		    	self::zcwc_remove_account();
-		    	update_option('zcwc_error_msg',1);
-				echo "<script>window.close();</script>";
-		    	exit;
-		    }
+		if ( empty( $response_body['access_token'] ) ) {
+			self::zcwc_oauth_finish_with_error( 'Failed to obtain access token from Zoho. Please verify your Client ID, Client Secret, and Redirect URI.' );
 		}
-		 echo "<script>window.close();</script>";
-		exit;
+
+		$response_body['req_time'] = $req_time;
+		update_option( 'zcwc_domname', $zcwc_domname, false );
+		update_option( 'zcwc_client_id', $pending['client_id'], false );
+		update_option( 'zcwc_client_secret', $pending['client_secret'], false );
+		update_option( 'zcwc_token_details', self::zcwc_encrypt_credential( serialize( $response_body ) ), false );
+		update_option( 'zcwc_connect_time', $req_time, false );
+		update_option( 'zcwc_auth_type', self::AUTH_TYPE_USER, false );
+
+		$zcwc_user = self::zcwc_is_campaign_user();
+		if ( isset( $zcwc_user['isUserPresent'] ) && $zcwc_user['isUserPresent'] ) {
+			update_option( 'zcwc_user', $zcwc_user );
+			delete_option( 'zcwc_error_msg' );
+			self::zcwc_updateUserDetails();
+			wp_safe_redirect( self::zcwc_get_redirect_uri() );
+			exit;
+		}
+
+		self::zcwc_remove_account();
+		self::zcwc_oauth_finish_with_error( 1 );
 	}
 
 	public static function zcwc_updateUserDetails()
@@ -772,7 +857,9 @@ class ZohoCampaign_Admin {
 		if(!in_array($hook, $zmh_pages)) {
                 return;
         	}
-			wp_register_style( 'mh-admin.css', plugin_dir_url( __FILE__ ) . '../../assets/css/mhadmin.css', array(), ZC4WP_VERSION );
+			$css_path = ZC4WP__PLUGIN_DIR . 'assets/css/mhadmin.css';
+			$css_ver  = file_exists( $css_path ) ? filemtime( $css_path ) : ZC4WP_VERSION;
+			wp_register_style( 'mh-admin.css', plugin_dir_url( __FILE__ ) . '../../assets/css/mhadmin.css', array(), $css_ver );
 			wp_enqueue_style( 'mh-admin.css');
 
 		    wp_register_style('zcstyle', plugin_dir_url(  __FILE__ ) . '../../assets/css/old/style.css', array(), ZC4WP_VERSION );
@@ -784,8 +871,12 @@ class ZohoCampaign_Admin {
 		    wp_enqueue_script( 'jquery');
 		    wp_enqueue_script( 'jquery-ui-datepicker');
 
-		    wp_enqueue_script( 'mh_functions_js', plugin_dir_url(  __FILE__ ) . '../../assets/js/mh-functions.js', array('jquery'), ZC4WP_VERSION  );
-		    wp_enqueue_script( 'mh_onload_js', plugin_dir_url(  __FILE__ ) . '../../assets/js/mh-onload.js', array('jquery'), ZC4WP_VERSION  );
+			$mh_functions_path = ZC4WP__PLUGIN_DIR . 'assets/js/mh-functions.js';
+			$mh_functions_ver  = file_exists( $mh_functions_path ) ? filemtime( $mh_functions_path ) : ZC4WP_VERSION;
+		    wp_enqueue_script( 'mh_functions_js', plugin_dir_url(  __FILE__ ) . '../../assets/js/mh-functions.js', array('jquery'), $mh_functions_ver  );
+			$js_path = ZC4WP__PLUGIN_DIR . 'assets/js/mh-onload.js';
+			$js_ver  = file_exists( $js_path ) ? filemtime( $js_path ) : ZC4WP_VERSION;
+		    wp_enqueue_script( 'mh_onload_js', plugin_dir_url(  __FILE__ ) . '../../assets/js/mh-onload.js', array('jquery'), $js_ver  );
 
 
   			wp_register_style( 'mh-jquery-ui', 'https://code.jquery.com/ui/1.12.1/themes/Redmond/jquery-ui.css' );
@@ -798,15 +889,10 @@ class ZohoCampaign_Admin {
 		if ( ! current_user_can( 'manage_options' ) ) {
 			die();
 		}
-		 $mh_Object = unserialize(get_option($key));
-		 if(isset($mh_Object[$value]))
-		 {
-		 	return $mh_Object[$value];
-		 }
-		 else return false;
+		return zcwc_read_option_value( $key, $value );
 	}
 
-	protected static function zcwc_get_access_token() {
+	public static function zcwc_get_access_token() {
 		if ( ! current_user_can( 'manage_options' ) ) {
 			die();
 		}
@@ -828,18 +914,26 @@ class ZohoCampaign_Admin {
 		{
 			$zcwc_domname = get_option('zcwc_domname');
 		}
+		if ( self::zcwc_is_user_oauth() ) {
+			$client_id     = self::zcwc_decrypt_credential( get_option( 'zcwc_client_id', '' ) );
+			$client_secret = self::zcwc_decrypt_credential( get_option( 'zcwc_client_secret', '' ) );
+		} else {
+			// Legacy shared-client flow for existing connected accounts during grace period.
+			$client_id     = ZC4WP__CLIENT_ID;
+			$client_secret = self::zcwc_return_constant_val( 'CLIENT_SECRET', $zcwc_domname );
+		}
+		if ( empty( $client_id ) || empty( $client_secret ) || empty( $ref_token ) ) {
+			return false;
+		}
 		$req_time = time();
 		$ref_auth_params = array(
-					'client_id' => ZC4WP__CLIENT_ID,
-					'grant_type'     => 'refresh_token',
-					'client_secret'     => self::zcwc_return_constant_val('CLIENT_SECRET', $zcwc_domname),
-					'refresh_token'          => $ref_token,
+					'client_id'     => $client_id,
+					'grant_type'    => 'refresh_token',
+					'client_secret' => $client_secret,
+					'refresh_token' => $ref_token,
 				);
-		$account_url = ZC4WP__ACCOUNTS_URL;
-		if($zcwc_domname=='ca')	{
-				$account_url = ZC4WP__ACCOUNTS_URL_CA;
-		}
-		$auth_url = esc_url($account_url. $zcwc_domname. '/oauth/v2/token');
+		$account_url = self::zcwc_get_accounts_base_url( $zcwc_domname );
+		$auth_url = esc_url_raw($account_url. $zcwc_domname. '/oauth/v2/token');
 		$response = wp_remote_post( $auth_url, array(
 	    'method'      => 'POST',
 	    'timeout'     => 45,
@@ -848,20 +942,28 @@ class ZohoCampaign_Admin {
 	    'blocking'    => true,
 	    'body'        => $ref_auth_params
 	    ) );
-	    $response_body = json_decode($response['body'],true);
+		// Callers include AJAX handlers that return plain text, so failures are logged instead of echoed.
+		if ( is_wp_error( $response ) ) {
+			error_log( 'Zoho Campaigns: token refresh failed - ' . $response->get_error_message() );
+			return false;
+		}
+	    $response_body = json_decode(wp_remote_retrieve_body( $response ),true);
 		if( wp_remote_retrieve_response_code( $response ) != 200 ) {
-			echo esc_html("Sorry, something went wrong. HTTP Error Code: - " . wp_remote_retrieve_response_code( $response )) ;
+			error_log( 'Zoho Campaigns: token refresh failed - HTTP ' . wp_remote_retrieve_response_code( $response ) );
 			return false;
 		}
 		else if(isset($response_body['error']))
 		{
-			echo esc_html($response_body['error']);
+			error_log( 'Zoho Campaigns: token refresh failed - ' . sanitize_text_field( $response_body['error'] ) );
 			return false;
 		}
 		else {
 		    $response_body['refresh_token'] = $ref_token;
 		    $response_body['req_time'] = $req_time;
-		    update_option('zcwc_token_details', serialize($response_body),false);
+		    $stored_tokens = self::zcwc_is_user_oauth()
+		        ? self::zcwc_encrypt_credential( serialize( $response_body ) )
+		        : serialize( $response_body );
+		    update_option('zcwc_token_details', $stored_tokens, false);
 		    return $response_body['access_token'];
 		}
 	}
@@ -947,12 +1049,34 @@ class ZohoCampaign_Admin {
 		}
 	}
 
+	public static function zcwc_revoke_token() {
+		$refresh_token = self::zcwc_get_parsed_val( 'zcwc_token_details', 'refresh_token' );
+		if ( empty( $refresh_token ) ) {
+			return;
+		}
+		$zcwc_domname = get_option( 'zcwc_domname', 'com' );
+		if ( ! in_array( $zcwc_domname, self::zcwc_get_allowed_domains(), true ) ) {
+			$zcwc_domname = 'com';
+		}
+		$account_url = self::zcwc_get_accounts_base_url( $zcwc_domname );
+		$revoke_url  = esc_url_raw( $account_url . $zcwc_domname . '/oauth/v2/token/revoke' );
+		wp_remote_post( $revoke_url, array(
+			'method'      => 'POST',
+			'timeout'     => 15,
+			'redirection' => 5,
+			'httpversion' => '1.0',
+			'blocking'    => true,
+			'body'        => array( 'token' => $refresh_token ),
+		) );
+	}
+
 	// Delete All Data and Settings Before Removing the Account.
 	public static function zcwc_remove_account() {
 		if ( ! current_user_can( 'manage_options' ) ) {
 			die();
 		}
 		self::zcwc_integration_disconnect();
+		self::zcwc_revoke_token();
 		global $wpdb, $table_prefix;
 		$tblname = $table_prefix . 'zcwc_forms';
 		$delete = $wpdb->query("TRUNCATE TABLE $tblname");
@@ -962,6 +1086,11 @@ class ZohoCampaign_Admin {
 		delete_option('zcwc_domname');
 		delete_option('zcwc_user');
 		delete_option('zcwc_token_details');
+		delete_option('zcwc_auth_type');
+		delete_option('zcwc_client_id');
+		delete_option('zcwc_client_secret');
+		delete_transient('zcwc_oauth_state_' . get_current_user_id());
+		delete_transient('zcwc_oauth_pending_' . get_current_user_id());
 	}
 
 	// Runs on Activation, Any meta changes will be updated to the table.
@@ -1016,8 +1145,8 @@ class ZohoCampaign_Admin {
 			}
 			$zcwc_optin_setting = array(
 				'check' => $check_value,
-				'label' => sanitize_text_field($_POST['msg']),
-				'hook' => sanitize_text_field($_POST['hook'])
+				'label' => sanitize_text_field(wp_unslash($_POST['msg'])),
+				'hook' => sanitize_text_field(wp_unslash($_POST['hook']))
 			);
 			update_option('zcwc_optin_setting', serialize($zcwc_optin_setting));
     	}

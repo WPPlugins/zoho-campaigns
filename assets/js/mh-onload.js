@@ -113,8 +113,8 @@ jQuery('#zcwc_submit1').click(function(e) {
         }
     });
     jQuery('#postlists').change(function(e) {
-        jQuery('#selectedAddTagsList').val() = jQuery('#postlists option:selected').val();
-        jQuery('#selectedAddTagsList').innerHTML() = jQuery('#postlists').innerHTML();
+        jQuery('#selectedAddTagsList').val( jQuery('#postlists option:selected').val() );
+        jQuery('#selectedAddTagsList').html( jQuery('#postlists').html() );
     });
 
     jQuery('#getdomain').click(function(e) {
@@ -255,31 +255,78 @@ jQuery('#zcwc_submit1').click(function(e) {
             window.location.reload();
         });
     });   
-    var win ="";
-    jQuery( '.zmhconnect' ).click( function() {
-        if(jQuery("#domainselect").attr("urldomain") != "")
-        {
-            var data = {
+    jQuery( '#zcwc_domain' ).change( function() {
+        var dom = jQuery( this ).val();
+        var consoleUrl = ( dom === 'ca' )
+            ? 'https://api-console.zohocloud.ca/'
+            : 'https://api-console.zoho.' + dom + '/';
+        jQuery( '#zcwc_api_console_link' ).attr( 'href', consoleUrl );
+    });
+
+    jQuery( '#zcwc_copy_redirect_uri' ).click( function() {
+        var uriInput = document.getElementById( 'zcwc_redirect_uri' );
+        if ( ! uriInput ) {
+            return;
+        }
+        uriInput.select();
+        if ( navigator.clipboard && navigator.clipboard.writeText ) {
+            navigator.clipboard.writeText( uriInput.value );
+        } else {
+            document.execCommand( 'copy' );
+        }
+        jQuery( '#zcwc_copy_msg' ).fadeIn( 150 );
+        setTimeout( function() {
+            jQuery( '#zcwc_copy_msg' ).fadeOut( 300 );
+        }, 2000 );
+    });
+
+    jQuery( '.zmhconnect' ).click( function( e ) {
+        e.preventDefault();
+        var domain = jQuery( '#zcwc_domain' ).val() || 'com';
+        var clientId = jQuery.trim( jQuery( '#zcwc_client_id' ).val() );
+        var clientSecret = jQuery.trim( jQuery( '#zcwc_client_secret' ).val() );
+        var $btn = jQuery( this );
+
+        jQuery( '.redband' ).hide();
+        jQuery( '#zcwc_client_id, #zcwc_client_secret' ).removeClass( 'err' );
+
+        if ( ! clientId || ! clientSecret ) {
+            if ( ! clientId ) {
+                jQuery( '#zcwc_client_id' ).addClass( 'err' );
+            }
+            if ( ! clientSecret ) {
+                jQuery( '#zcwc_client_secret' ).addClass( 'err' );
+            }
+            jQuery( '.redband' ).find( 'p' ).text( 'Please enter both Client ID and Client Secret.' );
+            jQuery( '.redband' ).show();
+            return;
+        }
+
+        $btn.prop( 'disabled', true ).text( 'Connecting...' );
+
+        var data = {
             'action': 'zcwc_connect',
             'security': jQuery( '#mh-ajax-nonce' ).val(),
-            };
-            jQuery.post(ajaxurl, data, function(response) {
-                win = window.open(response.substring(0, response.length-1));
-                //opener.location = response.substring(0, response.length-1);
-                var timer = setInterval(function () {
-                if (win.closed) {
-                        clearInterval(timer);
-                        window.location.reload(); // Refresh the parent page
-                    }
-                }, 1000);
-                // window.close();
-                // window.reload();
-            });
-        }
-        else
-        {
-            jQuery("#domainselect").addClass('err');
-        }
+            'domain': domain,
+            'client_id': clientId,
+            'client_secret': clientSecret
+        };
+        jQuery.post( ajaxurl, data, function( response ) {
+            if ( response && response.success && response.data && response.data.auth_url ) {
+                window.location.href = response.data.auth_url;
+            } else {
+                var errMsg = ( response && response.data && response.data.message )
+                    ? response.data.message
+                    : 'Unable to initiate Zoho OAuth authorization. Please check your credentials and try again.';
+                jQuery( '.redband' ).find( 'p' ).text( errMsg );
+                jQuery( '.redband' ).show();
+                $btn.prop( 'disabled', false ).text( 'Connect' );
+            }
+        }).fail( function() {
+            jQuery( '.redband' ).find( 'p' ).text( 'Request failed. Please try again.' );
+            jQuery( '.redband' ).show();
+            $btn.prop( 'disabled', false ).text( 'Connect' );
+        });
     });
 
     jQuery('#mh-disconnect').click(function(e) {

@@ -122,11 +122,20 @@ var changevalue = function(selectedvalue) {
     }
 
     var select_Content = function (Id,name,type,e) {
-        e.stopPropagation();
-        var content = "";
+        if(e && e.stopPropagation) {
+            e.stopPropagation();
+        }
+        Id = parseInt(Id, 10);
+        if(!Id || (type != 'post' && type != 'page')) {
+            return;
+        }
+        name = name == null ? '' : String(name);
+        var content = jQuery('<div/>', { id: 'copy_' + Id, 'data-wa-id': Id, 'data-wa-type': type });
+        var closeIcon = jQuery('<i/>', { 'class': 'zcicon-closex fr f18 csrpntr zmh-wa-remove' });
+        content.append(jQuery('<span/>').append(' ').append(closeIcon));
+        content.append(document.createTextNode(name));
         var countlen =0;
         var sellen = 0;
-        content = '<div id="copy_'+Id+'"><span> <i class= "zcicon-closex fr f18 csrpntr" onclick="remove_Content(\''+type+'\','+Id+')"></i></span>'+name+'</div>'; 
         jQuery("#add_page_tracking_script_globalErr").html('');
         if(type == 'post')
         {
@@ -192,6 +201,10 @@ var changevalue = function(selectedvalue) {
     }
     var remove_Content = function (type,Id)
     {
+        Id = parseInt(Id, 10);
+        if(!Id || (type != 'post' && type != 'page')) {
+            return;
+        }
         if(type == 'post')
         {
             jQuery("#postList").find("#"+Id).fadeIn();
@@ -217,9 +230,10 @@ var changevalue = function(selectedvalue) {
     {
         jQuery("#add_page_tracking_script_globalErr").html('');
         jQuery("#cateogrylist").removeClass("err");
-        jQuery("#catname").html(jQuery(selectedAction).attr("id"));
-        jQuery("#cateogrylist").attr("value",jQuery(selectedAction).attr("value"));
-        jQuery("#zmhub_cateogry").attr("value",jQuery(selectedAction).attr("id"));
+        var categoryName = jQuery(selectedAction).attr("data-name") || "";
+        jQuery("#catname").text(categoryName);
+        jQuery("#cateogrylist").attr("value", jQuery(selectedAction).attr("value"));
+        jQuery("#zmhub_cateogry").attr("value", categoryName);
         jQuery("#postcateogry").slideUp();
     }
 
@@ -399,3 +413,25 @@ var changevalue = function(selectedvalue) {
         jQuery("#zcwc_list").text(val);
 
     }
+
+    jQuery(function($) {
+        $(document).on('click', '#pageList li.zmh-wa-choice, #postList li.zmh-wa-choice', function(e) {
+            select_Content($(this).attr('data-id'), $(this).attr('data-title') || '', $(this).attr('data-type'), e);
+        });
+        $(document).on('click', '.zmh-wa-remove', function(e) {
+            e.preventDefault();
+            e.stopPropagation();
+            var chip = $(this).closest('[data-wa-id]');
+            remove_Content(chip.attr('data-wa-type'), chip.attr('data-wa-id'));
+        });
+        $(document).on('click', 'li.zmh-wa-category', function() {
+            changeActionValue(this);
+        });
+        document.addEventListener('click', function(e) {
+            var item = e.target && e.target.closest ? e.target.closest('li.zmh-list-choice') : null;
+            if (!item) {
+                return;
+            }
+            zcwc_setvalue(item.getAttribute('data-list-id') || '', item.getAttribute('data-list-name') || '');
+        }, true);
+    });

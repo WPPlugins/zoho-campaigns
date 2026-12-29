@@ -9,6 +9,12 @@ body {
     background-color: #ffffff;
     -webkit-font-smoothing: antialiased;
 }
+.wp-die-message, p {
+    font-size: 14px;
+}
+.notice p, .error p, .updated p {
+    font-size: 13px;
+}
 input[readonly]{
     background-color: #fff;
 }
@@ -110,9 +116,9 @@ input[readonly]{
 }
 
 .zmhtextland img.landlogo {
-    width: 150px;
+    width: 80px;
     display: inline-block;
-    margin-bottom: 10px;
+    margin-bottom: 5px;
 }
 
 .zmhtextland p {
@@ -156,7 +162,6 @@ input[readonly]{
 .zmhtextland h1.landtit {
     font-weight: 700;
     font-size: 38px;
-    margin: 30px 0 15px;
 }
 
 
@@ -190,13 +195,14 @@ input[readonly]{
 }
 
 .zmhpri {
-    background-color: #fd7553;
-    border: 1px solid #fd7553;
+    background-color: #2c66dd;
     color: #fff !important;
+    border-radius: 8px;
+    height: 36px;
 }
 
 .zmhpri:hover {
-    background-color: #fd7553;
+    background-color: #2c66dd;
     transition: all .3s;
     box-shadow: 0 14px 26px -12px rgba(157, 174, 196, .42), 0 4px 23px 0 rgba(0, 0, 0, .12), 0 8px 10px -5px rgba(157, 174, 196, .2);
 }
@@ -1837,4 +1843,148 @@ margin: 0;
  transform:rotate(360deg);
  }
 }
-      
+
+.zcwc-oauth-landing {
+    margin-top: 3%;
+    margin-bottom: 40px;
+}
+
+.zcwc-oauth-intro {
+    width: 70% !important;
+    margin: 20px 15% 25px !important;
+    line-height: 22px !important;
+    color: #6d6c6c;
+    text-align: center !important;
+}
+
+.zcwc-oauth-card {
+    max-width: 580px;
+    margin: 0 auto;
+    padding: 28px 32px;
+    background: #ffffff;
+    border: 1px solid #e2e4e7;
+    border-radius: 6px;
+    text-align: left;
+    box-shadow: 0 1px 4px rgba(0, 0, 0, 0.05);
+}
+
+.zcwc-oauth-card h2 {
+    font-size: 18px;
+    font-weight: 600;
+    margin: 0 0 8px;
+    color: #23282d;
+}
+
+.zcwc-oauth-help {
+    font-size: 14px !important;
+    line-height: 20px !important;
+    color: #555d66;
+    margin: 0 0 20px !important;
+}
+
+.zcwc-oauth-field {
+    margin-bottom: 24px;
+}
+
+.zcwc-oauth-field label {
+    display: block;
+    font-size: 14px;
+    font-weight: 500;
+    color: #242424;
+    margin-bottom: 6px;
+}
+
+.zcwc-oauth-field .zcwc-required {
+    color: #d63638;
+}
+
+.zcwc-oauth-field input[type="text"],
+.zcwc-oauth-field input[type="password"] {
+    width: 100%;
+    max-width: 100%;
+    height: 38px;
+    padding: 6px 10px;
+    border: 1px solid #ccd0d4;
+    border-radius: 4px;
+    font-size: 14px;
+    color: #23282d;
+    background-color: #fff;
+    box-sizing: border-box;
+}
+
+.zcwc-oauth-field select {
+    width: 100%;
+    max-width: 100%;
+    height: 38px;
+    min-height: 38px;
+    padding: 0 28px 0 10px;
+    line-height: 36px;
+    border: 1px solid #ccd0d4;
+    border-radius: 4px;
+    font-size: 14px;
+    color: #23282d;
+    background-color: #fff;
+    background-position: right 10px center;
+    box-sizing: border-box;
+    vertical-align: middle;
+}
+
+.zcwc-oauth-field input.err {
+    border-color: #d63638;
+}
+
+.zcwc-oauth-copy-row {
+    display: flex;
+    gap: 8px;
+    align-items: center;
+}
+
+.zcwc-oauth-copy-row input {
+    flex: 1;
+    background-color: #f6f7f7 !important;
+    color: #50575e;
+}
+
+.zcwc-oauth-copy-btn {
+    height: 38px;
+    padding: 0 16px;
+    border: 1px solid #ccd0d4;
+    border-radius: 4px;
+    background: #f6f7f7;
+    color: #2c3338;
+    font-size: 13px;
+    font-weight: 600;
+    cursor: pointer;
+}
+
+.zcwc-oauth-copy-btn:hover {
+    background: #e9ecef;
+}
+
+.zcwc-oauth-copy-msg {
+    display: inline-block;
+    margin-top: 5px;
+    font-size: 12px;
+    color: #008a20;
+}
+
+.zcwc-oauth-actions {
+    margin-top: 22px;
+    text-align: center;
+}
+
+.zcwc-oauth-field input[type="text"]:focus,
+.zcwc-oauth-field input[type="password"]:focus,
+.zcwc-oauth-field select:focus,
+.zcoptsetval input:focus,
+.zcoptsetval select:focus,
+.zcoptsetval textarea:focus {
+    border-color: #2c66dd;
+    box-shadow: 0 0 3px #2c66dd;
+    outline: none;
+}
+
+.zcwc-oauth-field input.err:focus {
+    border-color: #d63638;
+    box-shadow: 0 0 3px #d63638;
+}
